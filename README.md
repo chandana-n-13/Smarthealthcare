@@ -112,7 +112,7 @@ SmartCare includes machine-learning models for health-risk prediction. The model
 
 BCA Student | Full Stack Java Developer | Frontend Developer
 
-- GitHub: [chandanachandanan34-ui](https://github.com/chandana-n-13)
+- GitHub: [chandana-n-13](https://github.com/chandana-n-13)
 - LinkedIn: [Chandana N](https://www.linkedin.com/in/chandana-080216-n/)
 
 ---
