@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Update Doctor Availability Schedule — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-schedule">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-success bg-opacity-20 text-success px-3 py-2 rounded-pill fw-bold mb-2">
+              <i class="fas fa-stethoscope me-1"></i>Clinical Management
+            </span>
+            <h2 class="fw-bold text-dynamic-head mb-1"><i class="fas fa-clock text-success me-2"></i>Update Doctor Availability Schedule</h2>
+            <p class="text-dynamic-sub small">Configure your clinical working days, consultation shift hours, and qualification details</p>
+          </div>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <form method="POST" id="scheduleForm">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+
+              <div class="col-md-6">
+                {{ form.name.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.name(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.qualification.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.qualification(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.specialization.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.specialization(class="form-control") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.department_id.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.department_id(class="form-select") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.experience_years.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.experience_years(class="form-control") }}
+              </div>
+
+              <!-- Structured Availability Schedule Dropdowns -->
+              <div class="col-12 mt-4">
+                <div class="p-3.5 p-md-4 rounded-4" style="background: rgba(13, 148, 136, 0.08); border: 1.5px solid rgba(13, 148, 136, 0.28);">
+                  <h6 class="fw-bold text-teal mb-3 fs-6"><i class="fas fa-calendar-week me-2"></i>Configure Consultation Hours &amp; Days</h6>
+                  
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold text-dynamic-head">Select Working Days</label>
+                      <select id="sched_days_select" class="form-select">
+                        <option value="Mon-Fri">Mon - Fri (Standard Weekdays)</option>
+                        <option value="Mon-Sat">Mon - Sat (Include Saturdays)</option>
+                        <option value="Mon-Sun">Mon - Sun (7 Days On-Call)</option>
+                        <option value="Sat-Sun">Sat - Sun (Weekend Specialist)</option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold text-dynamic-head">Select Consultation Shift</label>
+                      <select id="sched_hours_select" class="form-select">
+                        <option value="09:30 AM - 04:30 PM (Lunch 01:00 PM - 02:00 PM)">09:30 AM - 04:30 PM (Lunch 01:00 PM - 02:00 PM)</option>
+                        <option value="09:00 AM - 05:00 PM (Lunch 01:00 PM - 02:00 PM)">09:00 AM - 05:00 PM (Lunch 01:00 PM - 02:00 PM)</option>
+                        <option value="10:00 AM - 04:00 PM (Lunch 01:00 PM - 02:00 PM)">10:00 AM - 04:00 PM (Lunch 01:00 PM - 02:00 PM)</option>
+                        <option value="08:30 AM - 03:30 PM (Lunch 12:30 PM - 01:30 PM)">08:30 AM - 03:30 PM (Lunch 12:30 PM - 01:30 PM)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Combined Availability Schedule Output -->
+                  <div class="mt-3">
+                    <label class="form-label fw-semibold text-dynamic-head">Final Schedule Output</label>
+                    {{ form.availability_schedule(class="form-control fw-bold", id="availability_schedule_field", readonly=True) }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                {{ form.bio.label(class="form-label fw-semibold text-dynamic-head") }}
+                {{ form.bio(class="form-control", rows="3", placeholder="Tell patients about your medical background and expertise...") }}
+              </div>
+            </div>
+
+            <div class="mt-4">
+              {{ form.submit(class="btn btn-primary-sc w-100 btn-lg shadow-sm") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const daysSelect = document.getElementById('sched_days_select');
+  const hoursSelect = document.getElementById('sched_hours_select');
+  const schedField = document.getElementById('availability_schedule_field');
+
+  function syncSchedule() {
+    if (daysSelect && hoursSelect && schedField) {
+      schedField.value = `${daysSelect.value}: ${hoursSelect.value}`;
+    }
+  }
+
+  if (daysSelect && hoursSelect) {
+    daysSelect.addEventListener('change', syncSchedule);
+    hoursSelect.addEventListener('change', syncSchedule);
+    syncSchedule();
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Support Inbox — AuraNova Admin{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard" style="min-height: 88vh;">
+  <div class="container py-3">
+
+    <!-- Header -->
+    <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge px-3 py-1 rounded-pill fw-bold mb-2 text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); font-size: 0.8rem; letter-spacing: 0.04em;">
+          <i class="fas fa-shield-halved me-1"></i>Admin Control Panel
+        </span>
+        <h2 class="fw-bold text-dynamic-head mb-1">
+          <i class="fas fa-inbox text-warning me-2"></i>Support Message Inbox
+        </h2>
+        <p class="text-dynamic-sub small mb-0">
+          <i class="fas fa-headset text-teal me-1"></i>All patient and user support enquiries submitted via the Contact form
+        </p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge rounded-pill px-3 py-2 fw-bold text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+          <i class="fas fa-envelope me-1"></i>{{ messages|length }} Message{{ "s" if messages|length != 1 else "" }}
+        </span>
+        <a href="{{ url_for("admin.dashboard") }}" class="btn btn-outline-secondary rounded-pill px-3 shadow-sm fw-semibold">
+          <i class="fas fa-arrow-left me-1"></i>Dashboard
+        </a>
+      </div>
+    </div>
+
+    {% with flash_messages = get_flashed_messages(with_categories=true) %}
+      {% if flash_messages %}
+        {% for cat, msg in flash_messages %}
+          <div class="alert alert-{{ cat }} alert-dismissible fade show rounded-4 mb-4 shadow-sm" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if messages %}
+      <div class="d-flex flex-column gap-3">
+        {% for msg in messages %}
+          <div class="sc-glass-card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(135deg, rgba(79,70,229,0.06) 0%, rgba(124,58,237,0.06) 100%); border-bottom: 1px solid var(--border);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-5 shadow-sm" style="width:48px; height:48px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); flex-shrink:0;">
+                  {{ msg.name[0]|upper }}
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h5 class="fw-bold text-dynamic-head mb-0 fs-6">{{ msg.name }}</h5>
+                    {% if msg.status == 'Replied' or msg.admin_reply %}
+                      <span class="badge bg-success bg-opacity-20 text-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size:0.72rem;">
+                        <i class="fas fa-check-double me-1"></i>Replied
+                      </span>
+                    {% else %}
+                      <span class="badge bg-warning bg-opacity-20 text-warning rounded-pill px-2.5 py-0.5 fw-bold" style="font-size:0.72rem;">
+                        <i class="fas fa-clock me-1"></i>Pending
+                      </span>
+                    {% endif %}
+                  </div>
+                  <a href="mailto:{{ msg.email }}" class="small text-info fw-semibold text-decoration-none">
+                    <i class="fas fa-envelope me-1"></i>{{ msg.email }}
+                  </a>
+                </div>
+              </div>
+              <div class="text-md-end d-flex align-items-center gap-2 flex-wrap">
+                <span class="small fw-semibold text-dynamic-sub">
+                  <i class="fas fa-clock text-teal me-1"></i>
+                  {% if msg.created_at %}{{ msg.created_at.strftime("%d %B %Y at %I:%M %p") }}{% else %}N/A{% endif %}
+                </span>
+                <button type="button" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); border: none;" data-bs-toggle="collapse" data-bs-target="#replyBox{{ msg.id }}" aria-expanded="false">
+                  <i class="fas fa-reply me-1"></i>{% if msg.admin_reply %}Edit Reply{% else %}Reply{% endif %}
+                </button>
+                <form method="POST" action="{{ url_for("admin.delete_contact_message", msg_id=msg.id) }}" onsubmit="return confirmAction(event, 'Delete this support message permanently?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1.5 fw-bold">
+                    <i class="fas fa-trash me-1"></i>Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div class="px-4 py-4">
+              <!-- User Message -->
+              <div class="p-3.5 rounded-3 mb-3" style="background: rgba(79,70,229,0.05); border: 1px solid rgba(79,70,229,0.15); white-space: pre-line; line-height: 1.7; font-size: 0.97rem;">
+                <i class="fas fa-quote-left text-muted me-2 opacity-50"></i>
+                <span class="text-dynamic-head">{{ msg.message }}</span>
+              </div>
+
+              <!-- Admin Reply (if exists) -->
+              {% if msg.admin_reply %}
+                <div class="p-3.5 rounded-3" style="background: rgba(13, 148, 136, 0.08); border: 1.5px solid rgba(13, 148, 136, 0.28);">
+                  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                    <span class="badge bg-teal bg-opacity-20 text-info fw-bold small">
+                      <i class="fas fa-user-shield me-1"></i>Admin Official Response
+                    </span>
+                    <small class="text-dynamic-sub fw-semibold">
+                      <i class="fas fa-calendar-check text-teal me-1"></i>
+                      {% if msg.replied_at %}{{ msg.replied_at.strftime("%d %B %Y at %I:%M %p") }}{% else %}Recently{% endif %}
+                    </small>
+                  </div>
+                  <div class="text-dynamic-head" style="white-space: pre-line; line-height: 1.6; font-size: 0.95rem;">
+                    {{ msg.admin_reply }}
+                  </div>
+                </div>
+              {% endif %}
+
+              <!-- Collapsible Reply Box -->
+              <div class="collapse mt-3" id="replyBox{{ msg.id }}">
+                <form method="POST" action="{{ url_for('admin.reply_contact_message', msg_id=msg.id) }}" class="p-3.5 rounded-4" style="background: rgba(13,148,136,0.06); border: 1.5px dashed rgba(13,148,136,0.4);">
+                  <label class="form-label fw-bold text-dynamic-head small mb-2">
+                    <i class="fas fa-pen-fancy text-teal me-1"></i>Reply to {{ msg.name }} ({{ msg.email }}):
+                  </label>
+                  <textarea name="reply" class="form-control mb-3" rows="3" placeholder="Type your official administrative reply here..." required>{{ msg.admin_reply or '' }}</textarea>
+                  <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#replyBox{{ msg.id }}">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary-sc rounded-pill px-4 fw-bold">
+                      <i class="fas fa-paper-plane me-1"></i>Send &amp; Notify User
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sc-glass-card p-5 text-center shadow-lg border-0 rounded-4">
+        <i class="fas fa-inbox fa-4x text-secondary mb-3 opacity-30"></i>
+        <h4 class="text-dynamic-head fw-bold">Inbox is Empty</h4>
+        <p class="text-dynamic-sub small mb-0">No support messages submitted yet. Messages from the Contact page will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

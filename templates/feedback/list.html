@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Reviews & Patient Ratings - AuraNova Health{% endblock %}
+
+{% block extra_css %}
+<style>
+  .reviews-hero {
+    background: linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(13,148,136,0.85) 100%), url('/static/images/hero_home.jpg') center/cover no-repeat;
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    color: white;
+    margin-bottom: 2rem;
+    box-shadow: 0 14px 35px rgba(0,0,0,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .reviews-hero::after {
+    content: '⭐';
+    position: absolute;
+    right: 20px;
+    bottom: -15px;
+    font-size: 8rem;
+    opacity: 0.1;
+    pointer-events: none;
+  }
+  .review-card {
+    background: var(--bg-card) !important;
+    border-radius: 18px;
+    padding: 1.6rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid var(--border) !important;
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: var(--text-1) !important;
+  }
+  .review-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.12);
+    border-color: rgba(13,148,136,0.4) !important;
+  }
+  .star-rating {
+    color: #f59e0b;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+  .guest-locked-box {
+    text-align: center;
+    padding: 4.5rem 2rem;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    color: var(--text-1) !important;
+    position: relative;
+  }
+  .project-sticker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(13,148,136,0.15);
+    border: 1px solid rgba(13,148,136,0.35);
+    color: #0d9488;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  body.dark-mode .project-sticker-pill {
+    color: #5eead4;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-reviews">
+  <div class="container py-3">
+
+    <!-- Hero Header with Interactive Page Sticker -->
+    <div class="reviews-hero mb-4 border-0 shadow-lg">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">
+              <i class="fas fa-star me-1"></i> Verified Patient Care Reviews
+            </span>
+            <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill fw-bold">
+              <i class="fas fa-shield-halved me-1"></i> Authenticated Patient Community
+            </span>
+          </div>
+          <h2 class="fw-bold mb-2" style="color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Doctor Reviews &amp; Patient Ratings</h2>
+          <p class="mb-0" style="color: #e2e8f0 !important; font-size: 1.05rem;">Real rating scores, consultation feedback, and specialty evaluation records by authenticated patients.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+          {% if current_user.is_authenticated and current_user.role == 'Patient' %}
+            <a href="{{ url_for('feedback.give_feedback') }}" class="btn btn-warning text-dark fw-bold px-4 py-2 rounded-pill shadow-sm">
+              <i class="fas fa-star me-2"></i>Rate Doctor &amp; Submit Review
+            </a>
+          {% elif not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-warning text-dark fw-bold px-4 py-2 rounded-pill shadow-sm">
+              <i class="fas fa-sign-in-alt me-2"></i>Sign In to View Ratings
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  <!-- AUTHENTICATED USERS ONLY VIEW REVIEWS -->
+  {% if current_user.is_authenticated %}
+    {% if feedbacks %}
+      <div class="row g-4">
+        {% for fb in feedbacks %}
+        <div class="col-md-6 col-lg-4">
+          <div class="review-card">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom">
+              <div>
+                <h5 class="fw-bold mb-0" style="color: var(--text-1) !important;">Dr. {{ fb.doctor.user.name }}</h5>
+                <span class="badge bg-primary bg-opacity-10 text-primary small mt-1" style="font-size:0.75rem;">
+                  <i class="fas fa-stethoscope me-1"></i>{{ fb.doctor.specialization }}
+                </span>
+              </div>
+              <div class="text-end">
+                <div class="star-rating mb-1">
+                  {% for n in range(1, 6) %}
+                    {% if n <= fb.rating %}
+                      <i class="fas fa-star text-warning"></i>
+                    {% else %}
+                      <i class="far fa-star text-muted opacity-50"></i>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <span class="badge bg-warning text-dark fw-bold px-2 py-1" style="font-size:0.75rem;">
+                  {{ fb.rating }}.0 / 5.0
+                </span>
+              </div>
+            </div>
+
+            <!-- Review Text -->
+            <div class="mb-3 flex-grow-1">
+              <p class="small mb-0 fs-6" style="line-height:1.5; color: var(--text-1) !important;">
+                <i class="fas fa-quote-left me-2 opacity-50" style="color: var(--text-muted);"></i>{{ fb.review or 'The patient rated the consultation experience.' }}
+              </p>
+              {% if fb.complaint %}
+                <div class="mt-2 p-2 bg-danger bg-opacity-10 border border-danger border-opacity-20 rounded text-danger small">
+                  <i class="fas fa-exclamation-circle me-1"></i><strong>Reported Issue:</strong> {{ fb.complaint }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Footer Info -->
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center small" style="font-size:0.78rem; color: var(--text-muted);">
+              <span><i class="fas fa-user-check text-success me-1"></i>Patient: <strong style="color: var(--text-1);">{{ fb.patient.user.name }}</strong></span>
+              <span><i class="fas fa-calendar-alt me-1"></i>{{ fb.created_at.strftime('%d %b %Y') }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="guest-locked-box">
+        <i class="fas fa-star-half-stroke text-warning fa-4x mb-3"></i>
+        <h4 class="fw-bold mb-2" style="color: var(--text-1) !important;">No Doctor Reviews Yet</h4>
+        <p class="mb-4" style="color: var(--text-muted) !important;">Be the first patient to share your consultation experience and rate your doctor!</p>
+        {% if current_user.role == 'Patient' %}
+          <a href="{{ url_for('feedback.give_feedback') }}" class="btn btn-primary-sc rounded-pill px-4">
+            <i class="fas fa-star me-2"></i>Rate & Review Your Doctor
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  <!-- UNAUTHENTICATED GUEST USERS (LOCKED ACCESS) -->
+  {% else %}
+    <div class="guest-locked-box">
+      <div class="project-sticker-pill mb-3">
+        <i class="fas fa-lock me-1"></i> Member Authentication Required
+      </div>
+      <h3 class="fw-bold mb-3" style="color: var(--text-1) !important;">Sign In to View Doctor Ratings & Reviews</h3>
+      <p class="mx-auto mb-4" style="max-width:620px; color: var(--text-muted) !important; font-size:1.05rem; line-height:1.6;">
+        To maintain patient record confidentiality and authentic medical consultation feedback, doctor performance reviews and verified rating reports are accessible exclusively to registered members.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary-sc rounded-pill px-4 py-2 fw-bold">
+          <i class="fas fa-sign-in-alt me-2"></i>Sign In to Account
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-bold">
+          <i class="fas fa-user-plus me-2"></i>Create Free Account
+        </a>
+      </div>
+
+      <div class="row g-3 justify-content-center mt-4 pt-3 border-top" style="max-width:700px; margin:0 auto;">
+        <div class="col-6 col-md-4 text-center">
+          <div class="fw-bold text-success"><i class="fas fa-shield-halved me-1"></i>Verified Reviews</div>
+          <small class="text-muted">Only actual patients</small>
+        </div>
+        <div class="col-6 col-md-4 text-center">
+          <div class="fw-bold text-primary"><i class="fas fa-star me-1"></i>5-Star Scale</div>
+          <small class="text-muted">Doctor performance</small>
+        </div>
+        <div class="col-6 col-md-4 text-center">
+          <div class="fw-bold text-warning"><i class="fas fa-award me-1"></i>Certified Board</div>
+          <small class="text-muted">Specialist quality</small>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  </div>
+</div>
+{% endblock %}

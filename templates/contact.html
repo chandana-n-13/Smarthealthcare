@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Contact Support — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-support" style="min-height: 88vh;">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 mb-4 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Contact Support Form Card -->
+        <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg mb-4">
+          <div class="text-center mb-4">
+            <span class="badge bg-teal bg-opacity-20 text-info px-3 py-2 rounded-pill fw-bold mb-2">
+              <i class="fas fa-headset me-1"></i>Clinical &amp; Telemedicine Helpdesk
+            </span>
+            <h2 class="fw-bold text-dynamic-head mb-1"><i class="fas fa-life-ring text-teal me-2"></i>Contact AuraNova Support</h2>
+            <p class="text-dynamic-sub small">Have questions about consultations, appointment passes, or prescriptions? Send us a message and our support team will respond promptly.</p>
+          </div>
+          
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-dynamic-head">Your Full Name</label>
+              <input type="text" name="name" class="form-control" value="{{ current_user.name if current_user.is_authenticated else '' }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-dynamic-head">Email Address</label>
+              <input type="email" name="email" class="form-control" value="{{ current_user.email if current_user.is_authenticated else '' }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-dynamic-head">Your Query / Support Request</label>
+              <textarea name="message" class="form-control" rows="4" placeholder="Describe your issue or query..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary-sc rounded-pill px-4 py-2.5 fw-bold shadow-sm">
+              <i class="fas fa-paper-plane me-2"></i>Send Support Request
+            </button>
+          </form>
+        </div>
+
+        <!-- Authenticated User Support Ticket History & Admin Replies -->
+        {% if current_user.is_authenticated %}
+          <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+              <div>
+                <h4 class="fw-bold text-dynamic-head mb-1">
+                  <i class="fas fa-comments text-teal me-2"></i>My Support Enquiries &amp; Admin Responses
+                </h4>
+                <p class="text-dynamic-sub small mb-0">Track all messages sent to AuraNova Support and view administrative responses</p>
+              </div>
+              <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white" style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);">
+                {{ user_messages|length }} Ticket{{ "s" if user_messages|length != 1 else "" }}
+              </span>
+            </div>
+
+            {% if user_messages %}
+              <div class="d-flex flex-column gap-3">
+                {% for msg in user_messages %}
+                  <div class="p-3.5 rounded-4" style="background: rgba(13, 148, 136, 0.04); border: 1px solid var(--border);">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 pb-2 border-bottom">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-dynamic-head" style="font-size:0.95rem;">
+                          <i class="fas fa-ticket me-1 text-teal"></i>Ticket #{{ msg.id }}
+                        </span>
+                        {% if msg.status == 'Replied' or msg.admin_reply %}
+                          <span class="badge bg-success bg-opacity-20 text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">
+                            <i class="fas fa-check-double me-1"></i>Replied by Admin
+                          </span>
+                        {% else %}
+                          <span class="badge bg-warning bg-opacity-20 text-warning rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">
+                            <i class="fas fa-hourglass-half me-1"></i>Pending Review
+                          </span>
+                        {% endif %}
+                      </div>
+                      <small class="text-dynamic-sub fw-semibold">
+                        <i class="fas fa-clock text-teal me-1"></i>{{ msg.created_at.strftime("%d %b %Y at %I:%M %p") if msg.created_at else "Recently" }}
+                      </small>
+                    </div>
+
+                    <!-- User Query -->
+                    <div class="mb-3">
+                      <div class="small fw-semibold text-dynamic-sub mb-1"><i class="fas fa-user me-1"></i>Your Enquiry:</div>
+                      <div class="p-3 rounded-3" style="background: rgba(15, 23, 42, 0.04); border: 1px solid rgba(0,0,0,0.06); line-height: 1.6; white-space: pre-line;">
+                        <span class="text-dynamic-head">{{ msg.message }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Admin Reply Section -->
+                    {% if msg.admin_reply %}
+                      <div class="p-3.5 rounded-3" style="background: rgba(13, 148, 136, 0.09); border: 1.5px solid rgba(13, 148, 136, 0.32);">
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                          <span class="badge bg-teal bg-opacity-20 text-info fw-bold small">
+                            <i class="fas fa-shield-halved me-1"></i>AuraNova Support Response
+                          </span>
+                          <small class="text-dynamic-sub fw-semibold">
+                            <i class="fas fa-calendar-check text-teal me-1"></i>
+                            {% if msg.replied_at %}{{ msg.replied_at.strftime("%d %b %Y at %I:%M %p") }}{% else %}Recently{% endif %}
+                          </small>
+                        </div>
+                        <div class="text-dynamic-head fw-medium" style="white-space: pre-line; line-height: 1.6; font-size: 0.95rem;">
+                          {{ msg.admin_reply }}
+                        </div>
+                      </div>
+                    {% else %}
+                      <div class="p-2.5 rounded-3 text-center" style="background: rgba(245, 158, 11, 0.06); border: 1px dashed rgba(245, 158, 11, 0.3);">
+                        <small class="text-warning fw-semibold">
+                          <i class="fas fa-info-circle me-1"></i>Our support desk is currently reviewing your ticket. You will see the response here once answered.
+                        </small>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="text-center py-4 text-dynamic-sub">
+                <i class="fas fa-inbox fa-3x text-secondary mb-2 opacity-40"></i>
+                <p class="mb-0 small">No support tickets submitted yet. Submit a message above to contact support.</p>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

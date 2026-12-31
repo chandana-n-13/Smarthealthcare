@@ -1,0 +1,801 @@
+{% extends 'base.html' %}
+{% block title %}Sign In - AuraNova Health{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════════════════
+   PREMIUM ADAPTIVE LIGHT/DARK LOGIN EXPERIENCE
+   ═══════════════════════════════════════════════════ */
+
+/* ── Container with clinic room background ── */
+.login-page-container {
+  min-height: calc(100vh - 76px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url("{{ url_for('static', filename='images/login_bg.jpg') }}") center center / cover no-repeat;
+  padding: 48px 28px;
+  overflow: hidden;
+}
+
+/* Dynamic Ambient Glow Orbs */
+.login-aura-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+  animation: pulseAura 8s ease-in-out infinite alternate;
+}
+.login-aura-1 {
+  width: 420px;
+  height: 420px;
+  top: -40px;
+  left: -40px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.35) 0%, transparent 70%);
+}
+.login-aura-2 {
+  width: 460px;
+  height: 460px;
+  bottom: -60px;
+  right: -60px;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.3) 0%, transparent 70%);
+  animation-delay: -4s;
+}
+
+@keyframes pulseAura {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.35; }
+  50% { transform: scale(1.15) translate(15px, -15px); opacity: 0.55; }
+  100% { transform: scale(1) translate(0, 0); opacity: 0.35; }
+}
+
+/* Subtle ambient layer */
+.login-page-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dark mode backdrop overlay */
+body.dark-mode .login-page-container::after,
+[data-theme="dark"] .login-page-container::after {
+  background: rgba(8, 14, 26, 0.84);
+  backdrop-filter: blur(6px);
+}
+
+.login-content-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 52px;
+  margin: 0 auto;
+}
+
+@media (max-width: 991px) {
+  .login-content-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    max-width: 500px;
+  }
+}
+
+/* ── Left Frosted Glassmorphic Brand Panel ── */
+.login-brand-panel {
+  border-radius: 26px;
+  padding: 40px 38px;
+  transition: all 0.35s ease;
+  animation: slideInBrandPanel 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes slideInBrandPanel {
+  0% {
+    opacity: 0;
+    transform: translateX(-32px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.login-brand-panel:hover {
+  transform: translateY(-3px);
+}
+
+/* Light Mode Panel */
+body:not(.dark-mode) .login-brand-panel {
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08), 0 0 20px rgba(13, 148, 136, 0.08) !important;
+}
+
+/* Dark Mode Panel */
+body.dark-mode .login-brand-panel,
+[data-theme="dark"] .login-brand-panel {
+  background: rgba(15, 23, 42, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 25px rgba(45, 212, 191, 0.15) !important;
+}
+
+.brand-header-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.brand-logo-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #091122;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+  animation: gentleFloat 4.5s ease-in-out infinite alternate;
+  transition: transform 0.3s ease;
+}
+
+.brand-logo-icon-box:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+@keyframes gentleFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-5px); }
+}
+
+.brand-logo-icon-box img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.brand-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Brand Main Title (AuraNova) */
+.brand-main-title {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 2.15rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 !important;
+}
+
+body:not(.dark-mode) .brand-word-aura {
+  color: #0f172a !important;
+}
+
+body.dark-mode .brand-word-aura,
+[data-theme="dark"] .brand-word-aura {
+  color: #ffffff !important;
+}
+
+body:not(.dark-mode) .brand-word-nova {
+  color: #0284c7 !important;
+}
+
+body.dark-mode .brand-word-nova,
+[data-theme="dark"] .brand-word-nova {
+  color: #38bdf8 !important;
+}
+
+.brand-pill-badge {
+  display: inline-block !important;
+  background: linear-gradient(90deg, #0891b2, #0284c7) !important;
+  color: #ffffff !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 4px 12px !important;
+  border-radius: 20px !important;
+  box-shadow: 0 2px 10px rgba(8, 145, 178, 0.35) !important;
+  transition: transform 0.25s ease;
+}
+.brand-pill-badge:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* Tagline - High Contrast */
+.brand-tagline {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 1.32rem !important;
+  font-weight: 800 !important;
+  line-height: 1.38 !important;
+  margin-top: 0 !important;
+  margin-bottom: 14px !important;
+  letter-spacing: -0.01em !important;
+}
+
+body:not(.dark-mode) .brand-tagline {
+  color: #0284c7 !important;
+}
+
+body.dark-mode .brand-tagline,
+[data-theme="dark"] .brand-tagline {
+  color: #38bdf8 !important;
+}
+
+/* Description - High Contrast */
+.brand-desc {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 1.02rem !important;
+  line-height: 1.7 !important;
+  font-weight: 500 !important;
+  margin-bottom: 22px !important;
+}
+
+body:not(.dark-mode) .brand-desc {
+  color: #334155 !important;
+}
+
+body.dark-mode .brand-desc,
+[data-theme="dark"] .brand-desc {
+  color: #f1f5f9 !important;
+}
+
+/* Feature Badges in Left Brand Panel */
+.brand-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+body.dark-mode .brand-badges-row,
+[data-theme="dark"] .brand-badges-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.brand-micro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+body:not(.dark-mode) .brand-micro-pill {
+  background: rgba(13, 148, 136, 0.08) !important;
+  border: 1px solid rgba(13, 148, 136, 0.22) !important;
+  color: #0f766e !important;
+}
+
+body:not(.dark-mode) .brand-micro-pill:hover {
+  background: rgba(13, 148, 136, 0.16) !important;
+  transform: translateY(-2px);
+}
+
+body.dark-mode .brand-micro-pill,
+[data-theme="dark"] .brand-micro-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #5eead4 !important;
+}
+
+body.dark-mode .brand-micro-pill:hover,
+[data-theme="dark"] .brand-micro-pill:hover {
+  background: rgba(13, 148, 136, 0.25) !important;
+  transform: translateY(-2px);
+}
+
+/* ── Right Login Card & Levitation Animation ── */
+.login-card-wrapper {
+  display: flex;
+  justify-content: center;
+  animation: floatInCard 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+@keyframes floatInCard {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-white-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 26px;
+  padding: 38px 36px 32px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, background 0.3s ease;
+}
+
+body:not(.dark-mode) .login-white-card {
+  background: #ffffff !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+body:not(.dark-mode) .login-white-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.12), 0 0 24px rgba(13, 148, 136, 0.15);
+}
+
+body.dark-mode .login-white-card,
+[data-theme="dark"] .login-white-card {
+  background: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .login-white-card:hover,
+[data-theme="dark"] .login-white-card:hover {
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 30px rgba(45, 212, 191, 0.15);
+}
+
+.card-top-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #091122;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.card-top-icon:hover {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.card-top-icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.card-subtitle {
+  text-align: center;
+  font-size: 0.88rem !important;
+  margin-bottom: 26px !important;
+}
+
+body:not(.dark-mode) .card-subtitle {
+  color: #64748b !important;
+}
+
+body:not(.dark-mode) .card-subtitle strong {
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+body.dark-mode .card-subtitle,
+[data-theme="dark"] .card-subtitle {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .card-subtitle strong,
+[data-theme="dark"] .card-subtitle strong {
+  color: #f8fafc !important;
+}
+
+/* ── Form Inputs & Focus Micro-Interactions ── */
+.form-field-group {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  margin-bottom: 8px !important;
+}
+
+body:not(.dark-mode) .field-label {
+  color: #1e293b !important;
+}
+
+body.dark-mode .field-label,
+[data-theme="dark"] .field-label {
+  color: #f1f5f9 !important;
+}
+
+.field-forgot-link {
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+body:not(.dark-mode) .field-forgot-link {
+  color: #0284c7 !important;
+}
+
+body:not(.dark-mode) .field-forgot-link:hover {
+  color: #0369a1 !important;
+  text-decoration: underline !important;
+  transform: translateX(2px);
+}
+
+body.dark-mode .field-forgot-link,
+[data-theme="dark"] .field-forgot-link {
+  color: #38bdf8 !important;
+}
+
+body.dark-mode .field-forgot-link:hover,
+[data-theme="dark"] .field-forgot-link:hover {
+  color: #7dd3fc !important;
+  text-decoration: underline !important;
+}
+
+.input-container-rel {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-leading-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #0d9488 !important;
+  font-size: 0.88rem;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.custom-card-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 44px;
+  border-radius: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+
+body:not(.dark-mode) .custom-card-input {
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body:not(.dark-mode) .custom-card-input::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400;
+}
+
+body:not(.dark-mode) .custom-card-input:focus {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.18), 0 4px 12px rgba(13, 148, 136, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+body.dark-mode .custom-card-input,
+[data-theme="dark"] .custom-card-input {
+  background: #1e293b !important;
+  border: 1.5px solid #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-mode .custom-card-input::placeholder,
+[data-theme="dark"] .custom-card-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .custom-card-input:focus,
+[data-theme="dark"] .custom-card-input:focus {
+  border-color: #2dd4bf !important;
+  box-shadow: 0 0 0 3.5px rgba(45, 212, 191, 0.25), 0 4px 16px rgba(45, 212, 191, 0.15) !important;
+}
+
+/* Eye Toggle */
+.btn-toggle-eye {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #0d9488 !important;
+  font-size: 0.92rem;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.2s ease;
+  z-index: 3;
+}
+
+.btn-toggle-eye:hover {
+  color: #0f766e !important;
+  transform: translateY(-50%) scale(1.2);
+}
+
+.btn-toggle-eye.spin i {
+  animation: eyeSpin 0.35s ease;
+}
+
+@keyframes eyeSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.25); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+body.dark-mode .btn-toggle-eye,
+[data-theme="dark"] .btn-toggle-eye {
+  color: #2dd4bf !important;
+}
+
+/* Error message */
+.field-error-msg {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #ef4444 !important;
+  margin-top: 6px !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Submit Button */
+.btn-card-submit {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #0d9488 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-card-submit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-20deg);
+  animation: btnShimmer 3.5s infinite ease-in-out;
+}
+
+@keyframes btnShimmer {
+  0% { left: -100%; }
+  35%, 100% { left: 180%; }
+}
+
+.btn-card-submit:hover {
+  background: linear-gradient(90deg, #0f766e 0%, #0369a1 100%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(13, 148, 136, 0.48) !important;
+}
+
+.btn-card-submit:active {
+  transform: translateY(0);
+}
+
+/* Card Footer */
+.card-bottom-text {
+  text-align: center;
+  font-size: 0.84rem !important;
+  margin: 0 !important;
+}
+
+body:not(.dark-mode) .card-bottom-text {
+  color: #64748b !important;
+}
+
+body:not(.dark-mode) .card-bottom-text a {
+  color: #0284c7 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+body:not(.dark-mode) .card-bottom-text a:hover {
+  color: #0369a1 !important;
+  text-decoration: underline !important;
+  transform: translateY(-1px);
+}
+
+body.dark-mode .card-bottom-text,
+[data-theme="dark"] .card-bottom-text {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .card-bottom-text a,
+[data-theme="dark"] .card-bottom-text a {
+  color: #38bdf8 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+body.dark-mode .card-bottom-text a:hover,
+[data-theme="dark"] .card-bottom-text a:hover {
+  color: #7dd3fc !important;
+  text-decoration: underline !important;
+}
+
+/* Hide global footer on sign-in page */
+footer {
+  display: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-page-container">
+  <!-- Dynamic Ambient Aura Glows -->
+  <div class="login-aura-glow login-aura-1"></div>
+  <div class="login-aura-glow login-aura-2"></div>
+
+  <div class="login-content-grid">
+
+    <!-- ═══ LEFT: Frosted Glassmorphic Brand Panel ═══ -->
+    <div class="login-brand-panel">
+      <div class="brand-header-badge-row">
+        <div class="brand-logo-icon-box">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AuraNova Logo">
+        </div>
+        <div class="brand-text-col">
+          <h1 class="brand-main-title">
+            <span class="brand-word-aura">Aura</span><span class="brand-word-nova">Nova</span>
+          </h1>
+          <span class="brand-pill-badge">Health &amp; Telemedicine</span>
+        </div>
+      </div>
+
+      <div class="brand-tagline">
+        Next-Generation AI Telemedicine &amp; EHR Platform
+      </div>
+
+      <p class="brand-desc">
+        Connecting patients with top medical specialists, AI-driven health risk diagnostics, and smart digital health management — anytime, anywhere.
+      </p>
+
+      <!-- Trust & Feature Badges -->
+      <div class="brand-badges-row">
+        <span class="brand-micro-pill"><i class="fas fa-user-doctor"></i>Top Specialists</span>
+        <span class="brand-micro-pill"><i class="fas fa-brain"></i>AI Risk Predictor</span>
+        <!-- <span class="brand-micro-pill"><i class="fas fa-shield-halved"></i>HIPAA Compliant</span> -->
+      </div>
+    </div>
+
+    <!-- ═══ RIGHT: Clean White Login Card ═══ -->
+    <div class="login-card-wrapper">
+      <div class="login-white-card">
+        
+        <!-- Logo at Top of Card -->
+        <div class="card-top-icon">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AuraNova">
+        </div>
+
+        <!-- Subtitle -->
+        <p class="card-subtitle">
+          Sign in to your <strong>AuraNova</strong> account
+        </p>
+
+        <!-- Form -->
+        <form method="POST" id="loginForm" novalidate>
+          {{ form.hidden_tag() }}
+
+          <!-- Email Address -->
+          <div class="form-field-group">
+            <label class="field-label" for="emailInput">EMAIL ADDRESS</label>
+            <div class="input-container-rel">
+              <i class="fas fa-envelope input-leading-icon"></i>
+              {{ form.email(class="custom-card-input", type="email", placeholder="Enter your email address", id="emailInput", required=true) }}
+            </div>
+            {% if form.email.errors %}
+              {% for error in form.email.errors %}
+                <div class="field-error-msg"><i class="fas fa-circle-xmark"></i>{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <!-- Password -->
+          <div class="form-field-group">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="field-label mb-0" for="passwordInput">PASSWORD</label>
+              <a href="{{ url_for('auth.forgot_password') }}" class="field-forgot-link">Forgot Password?</a>
+            </div>
+            <div class="input-container-rel">
+              <i class="fas fa-lock input-leading-icon"></i>
+              {{ form.password(class="custom-card-input", placeholder="Enter your password", id="passwordInput", required=true) }}
+              <button type="button" class="btn-toggle-eye" id="pwToggleBtn" onclick="togglePw()" title="Toggle password visibility">
+                <i class="fas fa-eye" id="pwIcon"></i>
+              </button>
+            </div>
+            {% if form.password.errors %}
+              {% for error in form.password.errors %}
+                <div class="field-error-msg"><i class="fas fa-circle-xmark"></i>{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-card-submit">
+            Sign In to AuraNova
+          </button>
+
+          <!-- Register link -->
+          <p class="card-bottom-text">
+            Don't have an account? <a href="{{ url_for('auth.register') }}">Create Account</a>
+          </p>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePw() {
+  const inp = document.getElementById('passwordInput');
+  const ico = document.getElementById('pwIcon');
+  const btn = document.getElementById('pwToggleBtn');
+  
+  if (btn) {
+    btn.classList.add('spin');
+    setTimeout(() => btn.classList.remove('spin'), 350);
+  }
+  
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'fas fa-eye';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}Electronic Health Record (EHR) – AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard" style="min-height:88vh;">
+  <div class="container py-3">
+
+    <!-- ── Header ──────────────────────────────────────────── -->
+    <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge px-3 py-1 rounded-pill fw-bold mb-2 text-white"
+              style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%);font-size:0.75rem;">
+          <i class="fas fa-shield-halved me-1"></i>Secure Health Vault
+        </span>
+        <h2 class="fw-bold text-dynamic-head mb-1">
+          <i class="fas fa-file-medical text-success me-2"></i>Electronic Health Record (EHR) Portal
+        </h2>
+        <p class="text-dynamic-sub small mb-0">Securely manage your lab reports, imaging scans, prescriptions, and vaccination history</p>
+      </div>
+      <!-- Upload button opens custom overlay -->
+      <!-- <button class="btn btn-primary-sc rounded-pill px-4 shadow-sm fw-bold" onclick="ehrOpenUpload()">
+        <i class="fas fa-cloud-arrow-up me-2"></i>Upload New Record
+      </button> -->
+    </div>
+
+    <!-- ── Tabs ────────────────────────────────────────────── -->
+    <ul class="nav nav-pills mb-4 gap-2" id="ehrTabs">
+      <li class="nav-item">
+        <button class="nav-link active rounded-pill px-4 fw-semibold" data-bs-toggle="pill" data-bs-target="#medical-files">
+          <i class="fas fa-folder-open me-1"></i>Medical Files &amp; Reports ({{ records|length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link rounded-pill px-4 fw-semibold" data-bs-toggle="pill" data-bs-target="#prescriptions-tab">
+          <i class="fas fa-file-prescription me-1"></i>Doctor Prescriptions ({{ prescriptions|length }})
+        </button>
+      </li>
+    </ul>
+
+    <!-- ── Tab Content ─────────────────────────────────────── -->
+    <div class="tab-content">
+
+      <!-- Tab 1: Medical Files -->
+      <div class="tab-pane fade show active" id="medical-files">
+        {% if records %}
+        <div class="row g-4">
+          {% for rec in records %}
+          <div class="col-md-6 col-lg-4">
+            <div class="sc-glass-card p-4 h-100 border-0 shadow-sm position-relative" style="border-radius:16px;">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge rounded-pill px-3 py-1 fw-semibold"
+                        style="background:rgba(13,148,136,0.12);color:#0d9488;">{{ rec.record_type }}</span>
+                  {% if rec.file_path and rec.file_path.endswith('.pdf') %}
+                    <span class="badge rounded-pill px-2 py-1 fw-semibold"
+                          style="background:rgba(5,150,105,0.12);color:#059669;border:1px solid rgba(5,150,105,0.3);">
+                      <i class="fas fa-robot me-1"></i>AI PDF
+                    </span>
+                  {% endif %}
+                </div>
+                <small class="text-dynamic-sub">{{ rec.uploaded_at.strftime('%b %d, %Y') }}</small>
+              </div>
+
+              <h5 class="fw-bold mb-2 text-dynamic-head">{{ rec.title }}</h5>
+              <p class="text-dynamic-sub small mb-3" style="min-height:38px;">{{ rec.notes or 'No notes recorded.' }}</p>
+
+              <div class="d-flex flex-column gap-2 mt-auto">
+                {% if rec.file_path and rec.file_path.endswith('.pdf') %}
+                  <a href="{{ url_for('patient.analyze_existing_record', record_id=rec.id) }}"
+                     class="btn btn-sm btn-success rounded-pill w-100 fw-bold">
+                    <i class="fas fa-microscope me-1"></i>Run AI Diagnostics
+                  </a>
+                {% endif %}
+                {% if rec.file_path %}
+                  <a href="{{ url_for('patient.download_file', filename=rec.file_path) }}"
+                     class="btn btn-sm btn-outline-primary rounded-pill w-100 fw-semibold">
+                    <i class="fas fa-download me-1"></i>Download File
+                  </a>
+                {% else %}
+                  <span class="text-muted small text-center">No attached file</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="sc-glass-card p-5 text-center border-0 shadow-sm">
+          <i class="fas fa-folder-open fa-4x text-secondary mb-3 opacity-30"></i>
+          <h5 class="text-dynamic-head mb-2">No Medical Records Yet</h5>
+          <p class="text-dynamic-sub small mb-3">Click <strong>Upload New Record</strong> to add your first health document.</p>
+          <button class="btn btn-primary-sc rounded-pill px-4 fw-bold" onclick="ehrOpenUpload()">
+            <i class="fas fa-cloud-arrow-up me-1"></i>Upload Now
+          </button>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Tab 2: Prescriptions -->
+      <div class="tab-pane fade" id="prescriptions-tab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dynamic-head">
+            <i class="fas fa-file-prescription text-teal me-2"></i>Prescriptions &amp; Clinical Medication History
+          </h5>
+          <a href="{{ url_for('patient.prescriptions') }}" class="btn btn-sm btn-primary-sc rounded-pill px-3">
+            <i class="fas fa-arrow-up-right-from-square me-1"></i>Open Full Prescription Portal
+          </a>
+        </div>
+        {% if prescriptions %}
+        <div class="row g-4">
+          {% for rx in prescriptions %}
+          <div class="col-md-6">
+            <div class="sc-glass-card p-4 h-100 d-flex flex-column justify-content-between border-0 shadow-sm" style="border-radius:16px;">
+              <div>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h5 class="fw-bold mb-0 text-dynamic-head">Dr. {{ rx.doctor.user.name }}</h5>
+                    <small class="text-teal fw-semibold">{{ rx.doctor.specialization }}</small>
+                  </div>
+                  <span class="badge rounded-pill px-2 py-1 small fw-bold"
+                        style="background:rgba(124,58,237,0.12);color:#7c3aed;">Rx #{{ "%05d"|format(rx.id) }}</span>
+                </div>
+                <p class="small text-dynamic-sub mb-2"><strong>Diagnosis:</strong> {{ rx.diagnosis }}</p>
+                <p class="small text-dynamic-sub mb-3">
+                  <i class="fas fa-pills text-warning me-1"></i><strong>{{ rx.medicines|length }}</strong> Medicines Prescribed •
+                  <span class="text-teal"><i class="fas fa-calendar-day me-1"></i>{{ rx.created_at.strftime('%b %d, %Y') }}</span>
+                </p>
+              </div>
+              <div class="d-flex gap-2 mt-2">
+                <a href="{{ url_for('patient.view_prescription', prescription_id=rx.id) }}"
+                   class="btn btn-sm btn-outline-info rounded-pill flex-fill fw-semibold">
+                  <i class="fas fa-file-lines me-1"></i>View Digital Slip
+                </a>
+                {% if rx.pdf_path %}
+                  <a href="{{ url_for('patient.download_file', filename=rx.pdf_path) }}"
+                     class="btn btn-sm btn-success rounded-pill flex-fill fw-bold" target="_blank" download>
+                    <i class="fas fa-file-pdf me-1"></i>Download PDF
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="sc-glass-card p-5 text-center border-0 shadow-sm">
+          <i class="fas fa-file-medical fa-3x text-secondary mb-3 opacity-40"></i>
+          <p class="text-muted fs-5 mb-0">No prescriptions recorded yet.</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /tab-content -->
+  </div>
+</div>
+
+<!-- ═══════ CUSTOM EHR UPLOAD OVERLAY ═══════ -->
+<div id="ehrOverlay" onclick="ehrCloseUpload()" style="
+  display:none;position:fixed;inset:0;z-index:1055;
+  background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);"></div>
+
+<div id="ehrUploadBox" style="
+  display:none;position:fixed;z-index:1060;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(500px,94vw);border-radius:20px;
+  background:var(--bg-card,#fff);box-shadow:0 30px 70px rgba(0,0,0,0.25);
+  padding:0;overflow:hidden;">
+
+  <!-- Header -->
+  <div style="background:linear-gradient(135deg,#059669 0%,#0d9488 100%);padding:20px 24px 18px;">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h5 style="color:#fff;font-weight:700;margin:0;"><i class="fas fa-cloud-arrow-up me-2"></i>Upload Medical Record</h5>
+        <small style="color:rgba(255,255,255,0.75);">Supports PDF, JPG, PNG files up to 16 MB</small>
+      </div>
+      <button onclick="ehrCloseUpload()" style="background:rgba(255,255,255,0.2);border:none;
+        border-radius:50%;width:32px;height:32px;color:#fff;font-size:1.1rem;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;line-height:1;">&times;</button>
+    </div>
+  </div>
+
+  <!-- Form body -->
+  <form method="POST" enctype="multipart/form-data" style="padding:24px 24px 20px;">
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-dynamic-head">
+        Record Title <span class="text-danger">*</span>
+      </label>
+      {{ form.title(class="form-control", placeholder="e.g. Chest X-Ray 2026, CBC Report", style="border-radius:10px;") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-dynamic-head">Record Type</label>
+      {{ form.record_type(class="form-select", style="border-radius:10px;") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-dynamic-head">Upload Medical File</label>
+      <div style="border:2px dashed var(--border,#e2e8f0);border-radius:12px;padding:20px;text-align:center;
+                  background:var(--bg-page,#f8fafc);cursor:pointer;transition:border-color 0.2s;"
+           id="dropZone" onclick="document.getElementById('ehrFile').click();"
+           ondragover="event.preventDefault();this.style.borderColor='#0d9488';"
+           ondragleave="this.style.borderColor='var(--border,#e2e8f0)';"
+           ondrop="handleDrop(event);">
+        <i class="fas fa-file-medical fa-2x mb-2" style="color:#0d9488;opacity:0.7;"></i>
+        <p class="mb-0 fw-semibold text-dynamic-sub small" id="dropLabel">Click to browse or drag & drop file here</p>
+        <small class="text-muted">PDF, JPG, PNG — max 16 MB</small>
+      </div>
+      {{ form.file(class="d-none", id="ehrFile", onchange="updateDropLabel(this)") }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-dynamic-head">Notes / Remarks <small class="text-muted fw-normal">(optional)</small></label>
+      {{ form.notes(class="form-control", rows="2", placeholder="Any additional notes about this record...", style="border-radius:10px;") }}
+    </div>
+
+    <div class="d-flex gap-2 mt-1">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4 flex-fill" onclick="ehrCloseUpload()">
+        Cancel
+      </button>
+      {{ form.submit(class="btn btn-success text-white rounded-pill px-4 fw-bold flex-fill shadow-sm") }}
+    </div>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function ehrOpenUpload() {
+  document.getElementById('ehrOverlay').style.display = 'block';
+  document.getElementById('ehrUploadBox').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+function ehrCloseUpload() {
+  document.getElementById('ehrOverlay').style.display = 'none';
+  document.getElementById('ehrUploadBox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') ehrCloseUpload();
+});
+function updateDropLabel(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('dropLabel').textContent = '✓ ' + input.files[0].name;
+    document.getElementById('dropZone').style.borderColor = '#059669';
+  }
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').style.borderColor = 'var(--border,#e2e8f0)';
+  const dt   = e.dataTransfer;
+  const file = dt.files[0];
+  if (!file) return;
+  const inp = document.getElementById('ehrFile');
+  const xfer = new DataTransfer();
+  xfer.items.add(file);
+  inp.files = xfer.files;
+  updateDropLabel(inp);
+}
+
+/* If form was submitted and returned with errors, reopen the modal */
+{% if form.errors %}
+  document.addEventListener('DOMContentLoaded', ehrOpenUpload);
+{% endif %}
+</script>
+{% endblock %}

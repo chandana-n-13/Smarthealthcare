@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit Reminder{% else %}New Reminder{% endif %} — SmartCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-hero {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    color: white;
+    margin-bottom: 2rem;
+  }
+  .type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  @media (max-width: 576px) { .type-selector { grid-template-columns: repeat(2, 1fr); } }
+  .type-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border-radius: 14px;
+    border: 2px solid #e5e7eb;
+    cursor: pointer;
+    background: white;
+    transition: all .2s;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #374151;
+  }
+  .type-option:hover { border-color: #6366f1; background: #f5f3ff; color: #6366f1; }
+  .type-option.selected { border-color: #6366f1; background: #ede9fe; color: #6366f1; }
+  .type-option i { font-size: 1.5rem; }
+  .form-section-title {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #9ca3af;
+    margin-bottom: .75rem;
+    margin-top: 1.5rem;
+  }
+  .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: .5rem; }
+  @media (max-width: 576px) { .time-grid { grid-template-columns: repeat(3, 1fr); } }
+  .time-chip {
+    padding: 7px;
+    text-align: center;
+    border-radius: 10px;
+    border: 2px solid #e5e7eb;
+    cursor: pointer;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: white;
+    transition: all .15s;
+  }
+  .time-chip:hover, .time-chip.active { background: #6366f1; border-color: #6366f1; color: white; }
+  .preview-card {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 16px;
+    padding: 1.25rem;
+    color: white;
+    min-height: 120px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <!-- Hero -->
+      <div class="form-hero">
+        <a href="{{ url_for('reminder.list_reminders') }}" class="btn btn-light btn-sm mb-3">
+          <i class="fas fa-arrow-left me-1"></i>Back to Reminders
+        </a>
+        <h3 class="fw-bold mb-1">
+          <i class="fas fa-{% if editing %}pen{% else %}bell-plus{% endif %} me-2"></i>
+          {% if editing %}Edit Reminder{% else %}Create New Reminder{% endif %}
+        </h3>
+        <p class="mb-0 opacity-75">
+          {% if editing %}Update your reminder details below.{% else %}Set up a medication alert, appointment reminder, or any personal health nudge.{% endif %}
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Form Column -->
+        <div class="col-lg-7">
+          <div class="sc-card p-4">
+            <form method="POST" id="reminderForm">
+              {{ form.hidden_tag() }}
+
+              <!-- Type Selector (visual) -->
+              <div class="form-section-title">Reminder Type</div>
+              <div class="type-selector" id="typeSelectorGrid">
+                {% set types = [
+                  ('Medication',  'fa-pills',          'Medication'),
+                  ('Appointment', 'fa-calendar-check', 'Appointment'),
+                  ('Follow-up',   'fa-rotate-right',   'Follow-up'),
+                  ('Hydration',   'fa-droplet',        'Hydration'),
+                  ('Exercise',    'fa-person-running', 'Exercise'),
+                  ('Custom',      'fa-bell',           'Custom'),
+                ] %}
+                {% for val, icon, label in types %}
+                  <div class="type-option {% if form.reminder_type.data == val %}selected{% endif %}"
+                       onclick="selectType('{{ val }}')">
+                    <i class="fas {{ icon }}"></i>{{ label }}
+                  </div>
+                {% endfor %}
+              </div>
+              <!-- Hidden real select -->
+              <div style="display:none">{{ form.reminder_type() }}</div>
+
+              <!-- Title -->
+              <div class="form-section-title">Reminder Title</div>
+              {{ form.title(class="form-control form-control-lg mb-2", placeholder="e.g. Take Metformin 500mg", id="titleInput") }}
+              {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors[0] }}</div>{% endif %}
+
+              <!-- Medicine (shown for Medication type) -->
+              <div id="medicineRow" class="mb-2 {% if form.reminder_type.data != 'Medication' %}d-none{% endif %}">
+                <div class="form-section-title">Medicine / Drug Name</div>
+                {{ form.medicine_name(class="form-control", placeholder="e.g. Metformin 500mg", id="medicineInput") }}
+              </div>
+
+              <!-- Message -->
+              <div class="form-section-title">Notes / Instructions</div>
+              {{ form.message(class="form-control mb-2", rows="2", placeholder="Any special instructions or notes…") }}
+
+              <!-- Date & Time -->
+              <div class="form-section-title">Date & Time</div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  {{ form.reminder_date(class="form-control", id="dateInput") }}
+                  {% if form.reminder_date.errors %}<div class="text-danger small">{{ form.reminder_date.errors[0] }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                  {{ form.reminder_time(class="form-control", id="timeInput", placeholder="HH:MM") }}
+                  {% if form.reminder_time.errors %}<div class="text-danger small">{{ form.reminder_time.errors[0] }}</div>{% endif %}
+                </div>
+              </div>
+
+              <!-- Quick time chips -->
+              <div class="time-grid mb-3">
+                {% for t in ['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'] %}
+                  <div class="time-chip" onclick="setTime('{{ t }}')">{{ t }}</div>
+                {% endfor %}
+              </div>
+
+              <!-- Repeat -->
+              <div class="form-section-title">Repeat Schedule</div>
+              {{ form.repeat(class="form-select mb-4") }}
+
+              <!-- Submit -->
+              {{ form.submit(class="btn btn-primary-sc w-100 btn-lg fw-bold") }}
+            </form>
+          </div>
+        </div>
+
+        <!-- Preview Column -->
+        <div class="col-lg-5">
+          <div class="sc-card p-4 mb-3">
+            <div class="form-section-title mt-0">Live Preview</div>
+            <div class="preview-card" id="previewCard">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fas fa-bell fa-lg" id="prevIcon"></i>
+                <span class="fw-bold" id="prevType">Custom</span>
+              </div>
+              <h5 id="prevTitle" class="fw-bold mb-1">Your Reminder Title</h5>
+              <div class="opacity-75 small" id="prevDate">Date & Time</div>
+              <div class="opacity-60 small mt-1" id="prevRepeat"></div>
+            </div>
+          </div>
+
+          <!-- Tips card -->
+          <div class="sc-card p-4">
+            <h6 class="fw-bold mb-3"><i class="fas fa-lightbulb text-warning me-2"></i>Reminder Tips</h6>
+            <ul class="list-unstyled small text-muted mb-0">
+              <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Use <strong>Daily</strong> repeat for medication reminders</li>
+              <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Appointment reminders auto-generate from your bookings</li>
+              <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Set <strong>Hydration</strong> reminders every 2 hours</li>
+              <li><i class="fas fa-check-circle text-success me-2"></i>Mark reminders complete after taking medication</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const typeIcons = {
+  'Medication':  'fa-pills',
+  'Appointment': 'fa-calendar-check',
+  'Follow-up':   'fa-rotate-right',
+  'Hydration':   'fa-droplet',
+  'Exercise':    'fa-person-running',
+  'Custom':      'fa-bell',
+};
+
+function selectType(val) {
+  // Update hidden select
+  document.getElementById('reminder_type').value = val;
+  // Update grid selection
+  document.querySelectorAll('.type-option').forEach((el, i) => {
+    el.classList.toggle('selected', el.textContent.trim() === val ||
+      ['Medication','Appointment','Follow-up','Hydration','Exercise','Custom'][i] === val);
+  });
+  // Show/hide medicine field
+  document.getElementById('medicineRow').classList.toggle('d-none', val !== 'Medication');
+  // Update preview
+  updatePreview();
+}
+
+function setTime(t) {
+  document.getElementById('timeInput').value = t;
+  document.querySelectorAll('.time-chip').forEach(c => c.classList.toggle('active', c.textContent === t));
+  updatePreview();
+}
+
+function updatePreview() {
+  const typeVal = document.getElementById('reminder_type').value || 'Custom';
+  const title   = document.getElementById('titleInput').value || 'Your Reminder Title';
+  const dateVal = document.getElementById('dateInput').value;
+  const timeVal = document.getElementById('timeInput').value;
+  const repeat  = document.getElementById('repeat').value;
+
+  document.getElementById('prevIcon').className = `fas ${typeIcons[typeVal] || 'fa-bell'} fa-lg`;
+  document.getElementById('prevType').textContent = typeVal;
+  document.getElementById('prevTitle').textContent = title;
+  document.getElementById('prevDate').textContent = (dateVal && timeVal) ? `${dateVal} at ${timeVal}` : 'Date & Time';
+  document.getElementById('prevRepeat').textContent = repeat !== 'None' ? `🔁 Repeats ${repeat}` : '';
+}
+
+// Bind live preview
+['titleInput','dateInput','timeInput','reminder_type','repeat'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updatePreview);
+});
+
+const dateEl = document.getElementById('dateInput');
+if (dateEl) {
+  dateEl.min = new Date().toISOString().split('T')[0];
+}
+
+const currentTime = document.getElementById('timeInput').value;
+document.querySelectorAll('.time-chip').forEach(c => {
+  if (c.textContent === currentTime) c.classList.add('active');
+});
+
+updatePreview();
+</script>
+{% endblock %}

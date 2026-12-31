@@ -1,0 +1,1007 @@
+{% extends 'base.html' %}
+
+{% block title %}AuraNova Health — AI-Powered Telemedicine & Digital Healthcare{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Hero Section ───────────────────────────────────────── */
+.home-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: background 0.35s ease;
+}
+body:not(.dark-mode) .home-hero {
+  background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #f0fdf4 100%);
+}
+body.dark-mode .home-hero {
+  background: #040c14;
+}
+
+.hero-bg-image {
+  position: absolute;
+  inset: 0;
+  background: url('/static/images/hero_home.jpg') center/cover no-repeat;
+  z-index: 0;
+  transform: scale(1.05);
+  animation: heroZoom 18s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease;
+}
+body:not(.dark-mode) .hero-bg-image { opacity: 0.35; }
+body.dark-mode .hero-bg-image       { opacity: 1; }
+
+@keyframes heroZoom {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1.12); }
+}
+
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: background 0.35s ease;
+}
+body:not(.dark-mode) .hero-bg-overlay {
+  background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(219,234,254,0.65) 50%, rgba(13,148,136,0.08) 100%);
+}
+body.dark-mode .hero-bg-overlay {
+  background: linear-gradient(135deg, rgba(4,12,20,0.93) 0%, rgba(6,40,55,0.82) 50%, rgba(13,148,136,0.30) 100%);
+}
+
+.hero-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image:
+    linear-gradient(rgba(13,148,136,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13,148,136,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+/* Animated gradient text */
+.gradient-title {
+  background: linear-gradient(90deg, #0d9488 0%, #2563eb 40%, #7c3aed 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+body.dark-mode .gradient-title {
+  background: linear-gradient(90deg, #fff 0%, #5eead4 40%, #93c5fd 70%, #c4b5fd 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Floating badge */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(10px);
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+body:not(.dark-mode) .hero-badge {
+  background: rgba(13,148,136,0.12);
+  border: 1px solid rgba(13,148,136,0.3);
+  color: #0d9488;
+}
+body.dark-mode .hero-badge {
+  background: rgba(13,148,136,0.15);
+  border: 1px solid rgba(13,148,136,0.4);
+  color: #5eead4;
+}
+
+.hero-badge .pulse-dot {
+  width: 8px; height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+}
+
+.hero-subtitle-text {
+  font-size: 0.72em;
+  font-weight: 600;
+}
+body:not(.dark-mode) .hero-subtitle-text { color: #0f172a !important; }
+body.dark-mode       .hero-subtitle-text { color: #f1f5f9 !important; }
+
+.hero-tagline {
+  font-size: 1.15rem;
+  line-height: 1.75;
+  max-width: 580px;
+  margin-bottom: 40px;
+}
+body:not(.dark-mode) .hero-tagline { color: #334155 !important; }
+body.dark-mode       .hero-tagline { color: rgba(148,163,184,0.9) !important; }
+
+/* CTA Buttons */
+.btn-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #0d9488 0%, #3b82f6 100%);
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 32px;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 8px 28px rgba(13,148,136,0.45);
+  transition: all 0.25s;
+  border: none;
+}
+.btn-hero-primary:hover {
+  color: #fff !important;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(13,148,136,0.6);
+}
+.btn-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 14px 32px;
+  border-radius: 10px;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: all 0.25s;
+}
+body:not(.dark-mode) .btn-hero-secondary {
+  background: #ffffff;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+body:not(.dark-mode) .btn-hero-secondary:hover {
+  background: #f1f5f9;
+  color: #0d9488 !important;
+  border-color: #0d9488;
+  transform: translateY(-3px);
+}
+body.dark-mode .btn-hero-secondary {
+  background: rgba(255,255,255,0.07);
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+body.dark-mode .btn-hero-secondary:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,0.13);
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.3);
+}
+
+/* Stats bar */
+.stats-bar {
+  transition: background 0.35s;
+}
+body:not(.dark-mode) .stats-bar {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+}
+body.dark-mode .stats-bar {
+  background: rgba(5,13,22,0.97);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(10px);
+}
+.stat-item { padding: 28px 20px; }
+.stat-number {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+body:not(.dark-mode) .stat-number {
+  background: linear-gradient(90deg, #0d9488, #2563eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+body.dark-mode .stat-number {
+  background: linear-gradient(90deg, #5eead4, #93c5fd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; font-weight: 600; }
+body:not(.dark-mode) .stat-label { color: #475569 !important; }
+body.dark-mode       .stat-label { color: rgba(148,163,184,0.8) !important; }
+
+/* Features section */
+.features-section {
+  padding: 100px 0;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.35s;
+}
+body:not(.dark-mode) .features-section { background: #f8fafc; }
+body.dark-mode       .features-section { background: #050d17; }
+
+.features-section::before {
+  content: '';
+  position: absolute;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 800px; height: 400px;
+  background: radial-gradient(ellipse, rgba(13,148,136,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+body:not(.dark-mode) .section-label {
+  background: rgba(13,148,136,0.1);
+  border: 1px solid rgba(13,148,136,0.3);
+  color: #0d9488 !important;
+}
+body.dark-mode .section-label {
+  background: rgba(13,148,136,0.1);
+  border: 1px solid rgba(13,148,136,0.3);
+  color: #5eead4 !important;
+}
+
+.section-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+body:not(.dark-mode) .section-title { color: #0f172a !important; }
+body.dark-mode       .section-title { color: #f1f5f9 !important; }
+
+.section-sub {
+  font-size: 1.05rem;
+  max-width: 500px;
+  margin: 0 auto 60px;
+}
+body:not(.dark-mode) .section-sub { color: #475569 !important; }
+body.dark-mode       .section-sub { color: rgba(226,232,240,0.85) !important; }
+
+/* Feature cards */
+.feat-card {
+  border-radius: 16px;
+  padding: 32px;
+  height: 100%;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  display: block;
+}
+body:not(.dark-mode) .feat-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+body:not(.dark-mode) .feat-card:hover {
+  transform: translateY(-8px);
+  border-color: #0d9488;
+  box-shadow: 0 16px 40px rgba(13,148,136,0.15);
+}
+body.dark-mode .feat-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+body.dark-mode .feat-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(13,148,136,0.35);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 30px rgba(13,148,136,0.1);
+}
+
+.feat-icon-wrap {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  position: relative;
+}
+.feat-icon-wrap.teal  { background: rgba(13,148,136,0.15); color: #0d9488; border: 1px solid rgba(13,148,136,0.3); }
+.feat-icon-wrap.blue  { background: rgba(59,130,246,0.15); color: #2563eb; border: 1px solid rgba(59,130,246,0.3); }
+.feat-icon-wrap.purple{ background: rgba(139,92,246,0.15); color: #7c3aed; border: 1px solid rgba(139,92,246,0.3); }
+.feat-icon-wrap.rose  { background: rgba(244,63,94,0.15);  color: #e11d48; border: 1px solid rgba(244,63,94,0.3); }
+body.dark-mode .feat-icon-wrap.teal  { color: #5eead4; }
+body.dark-mode .feat-icon-wrap.blue  { color: #93c5fd; }
+body.dark-mode .feat-icon-wrap.purple{ color: #c4b5fd; }
+body.dark-mode .feat-icon-wrap.rose  { color: #fda4af; }
+
+.feat-card h5 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+body:not(.dark-mode) .feat-card h5 { color: #0f172a !important; }
+body.dark-mode       .feat-card h5 { color: #f1f5f9 !important; }
+
+.feat-card p {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+body:not(.dark-mode) .feat-card p { color: #475569 !important; }
+body.dark-mode       .feat-card p { color: rgba(203,213,225,0.85) !important; }
+
+.feat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+}
+body:not(.dark-mode) .feat-link.teal   { color: #0d9488 !important; }
+body:not(.dark-mode) .feat-link.blue   { color: #2563eb !important; }
+body:not(.dark-mode) .feat-link.purple { color: #7c3aed !important; }
+body:not(.dark-mode) .feat-link.rose   { color: #e11d48 !important; }
+body.dark-mode       .feat-link.teal   { color: #5eead4 !important; }
+body.dark-mode       .feat-link.blue   { color: #93c5fd !important; }
+body.dark-mode       .feat-link.purple { color: #c4b5fd !important; }
+body.dark-mode       .feat-link.rose   { color: #fda4af !important; }
+
+/* Departments section */
+.depts-section {
+  padding: 90px 0;
+  transition: background 0.35s;
+}
+body:not(.dark-mode) .depts-section {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+body.dark-mode .depts-section {
+  background: #060e19;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.dept-card {
+  border-radius: 14px;
+  padding: 26px;
+  height: 100%;
+  transition: all 0.28s;
+}
+body:not(.dark-mode) .dept-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+body:not(.dark-mode) .dept-card:hover {
+  border-color: #0d9488;
+  background: #ffffff;
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(13,148,136,0.12);
+}
+body.dark-mode .dept-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+body.dark-mode .dept-card:hover {
+  border-color: rgba(13,148,136,0.3);
+  background: rgba(13,148,136,0.05);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+}
+
+.dept-icon-wrap {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(13,148,136,0.12);
+  border: 1px solid rgba(13,148,136,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+body:not(.dark-mode) .dept-icon-wrap { color: #0d9488; }
+body.dark-mode       .dept-icon-wrap { color: #5eead4; }
+
+.dept-card h6 { font-weight: 700; margin-bottom: 8px; }
+body:not(.dark-mode) .dept-card h6 { color: #0f172a !important; }
+body.dark-mode       .dept-card h6 { color: #f1f5f9 !important; }
+
+.dept-card p  { font-size: 0.82rem; margin-bottom: 16px; }
+body:not(.dark-mode) .dept-card p  { color: #475569 !important; }
+body.dark-mode       .dept-card p  { color: rgba(203,213,225,0.85) !important; }
+
+.dept-card a.dept-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: gap 0.2s;
+}
+body:not(.dark-mode) .dept-card a.dept-btn { color: #0d9488 !important; }
+body.dark-mode       .dept-card a.dept-btn { color: #5eead4 !important; }
+.dept-card:hover a.dept-btn { gap: 10px; }
+
+/* AI checker widget */
+.ai-widget {
+  border-radius: 18px;
+  padding: 28px;
+  backdrop-filter: blur(12px);
+  transition: background 0.35s;
+}
+body:not(.dark-mode) .ai-widget {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 10px 36px rgba(0,0,0,0.06);
+}
+body.dark-mode .ai-widget {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.ai-widget-title { font-weight: 700; font-size: 0.95rem; }
+body:not(.dark-mode) .ai-widget-title { color: #0f172a !important; }
+body.dark-mode       .ai-widget-title { color: #f1f5f9 !important; }
+
+.ai-widget-sub { font-size: 0.75rem; }
+body:not(.dark-mode) .ai-widget-sub { color: #64748b !important; }
+body.dark-mode       .ai-widget-sub { color: rgba(148,163,184,0.7) !important; }
+
+.symptom-chip input[type="checkbox"] { display: none; }
+.symptom-chip label {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+body:not(.dark-mode) .symptom-chip label {
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+}
+body:not(.dark-mode) .symptom-chip input:checked + label {
+  background: rgba(13,148,136,0.15);
+  border-color: #0d9488;
+  color: #0d9488;
+}
+body:not(.dark-mode) .symptom-chip label:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+body.dark-mode .symptom-chip label {
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05);
+  color: rgba(203,213,225,0.9);
+}
+body.dark-mode .symptom-chip input:checked + label {
+  background: rgba(13,148,136,0.2);
+  border-color: rgba(13,148,136,0.5);
+  color: #5eead4;
+}
+body.dark-mode .symptom-chip label:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+/* CTA section */
+.cta-section {
+  padding: 90px 0;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.35s;
+}
+body:not(.dark-mode) .cta-section {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 50%, #f0f9ff 100%);
+  border-top: 1px solid #cbd5e1;
+}
+body.dark-mode .cta-section {
+  background: linear-gradient(135deg, #020b10 0%, #061a22 50%, #080c18 100%);
+  border-top: 1px solid rgba(13,148,136,0.15);
+}
+.cta-section::before {
+  content: '';
+  position: absolute;
+  bottom: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(ellipse, rgba(59,130,246,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Symptom Detail Card ───────────────────────────────────── */
+.symptom-detail-card {
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 12px;
+  animation: fadeSlideIn 0.25s ease;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+body:not(.dark-mode) .symptom-detail-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+body.dark-mode .symptom-detail-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+}
+
+.symptom-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.symptom-detail-icon-wrap {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sym-color, #0d9488) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sym-color, #0d9488) 35%, transparent);
+  color: var(--sym-color, #0d9488);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.symptom-detail-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+body:not(.dark-mode) .symptom-detail-title { color: #0f172a; }
+body.dark-mode       .symptom-detail-title { color: #f1f5f9; }
+
+.symptom-detail-subtitle {
+  font-size: 0.73rem;
+  font-weight: 500;
+}
+body:not(.dark-mode) .symptom-detail-subtitle { color: #475569 !important; }
+body.dark-mode       .symptom-detail-subtitle { color: #94a3b8 !important; }
+
+.symptom-detail-desc {
+  font-size: 0.84rem;
+  line-height: 1.7;
+  margin-bottom: 14px;
+  font-weight: 450;
+}
+body:not(.dark-mode) .symptom-detail-desc { color: #1e293b !important; }
+body.dark-mode       .symptom-detail-desc { color: #cbd5e1 !important; }
+
+.symptom-section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+body:not(.dark-mode) .symptom-section-label { color: #0d9488; }
+body.dark-mode       .symptom-section-label { color: #5eead4; }
+
+.symptom-causes-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.symptom-cause-item {
+  font-size: 0.81rem;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+body:not(.dark-mode) .symptom-cause-item { color: #1e293b !important; }
+body.dark-mode       .symptom-cause-item { color: #e2e8f0 !important; }
+
+.symptom-alert {
+  font-size: 0.79rem;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.symptom-alert-normal {
+  background: rgba(13,148,136,0.08);
+  border: 1px solid rgba(13,148,136,0.25);
+  color: #0d9488;
+}
+body.dark-mode .symptom-alert-normal {
+  background: rgba(13,148,136,0.1);
+  border-color: rgba(13,148,136,0.3);
+  color: #5eead4;
+}
+.symptom-alert-emergency {
+  background: rgba(220,38,38,0.08);
+  border: 1px solid rgba(220,38,38,0.3);
+  color: #dc2626;
+}
+body.dark-mode .symptom-alert-emergency {
+  background: rgba(220,38,38,0.1);
+  border-color: rgba(220,38,38,0.3);
+  color: #fca5a5;
+}
+
+.symptom-book-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+body:not(.dark-mode) .symptom-book-label { color: #0f172a; }
+body.dark-mode       .symptom-book-label { color: #f1f5f9; }
+
+.symptom-book-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.symptom-book-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  text-decoration: none !important;
+  font-size: 0.83rem;
+  transition: all 0.2s;
+  border: 1px solid;
+}
+.symptom-book-btn:hover {
+  transform: translateX(3px);
+  text-decoration: none !important;
+}
+.symptom-book-general {
+  background: rgba(13,148,136,0.08);
+  border-color: rgba(13,148,136,0.25);
+  color: #0d9488 !important;
+}
+.symptom-book-general:hover {
+  background: rgba(13,148,136,0.15);
+  border-color: #0d9488;
+}
+body.dark-mode .symptom-book-general {
+  background: rgba(13,148,136,0.1);
+  border-color: rgba(13,148,136,0.3);
+  color: #5eead4 !important;
+}
+.symptom-book-specialty {
+  background: rgba(59,130,246,0.08);
+  border-color: rgba(59,130,246,0.25);
+  color: #2563eb !important;
+}
+.symptom-book-specialty:hover {
+  background: rgba(59,130,246,0.15);
+  border-color: #2563eb;
+}
+body.dark-mode .symptom-book-specialty {
+  background: rgba(93,130,246,0.1);
+  border-color: rgba(93,130,246,0.3);
+  color: #93c5fd !important;
+}
+.symptom-book-btn-title {
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.symptom-book-btn-sub {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+.symptom-book-btn > i:first-child {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.symptom-book-btn > .fa-arrow-right {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+/* Result row (Analyze button output) */
+.symptom-result-row {
+  padding: 12px 0;
+  border-bottom: 1px solid;
+}
+body:not(.dark-mode) .symptom-result-row { border-color: #e2e8f0; }
+body.dark-mode       .symptom-result-row { border-color: rgba(255,255,255,0.07); }
+.symptom-result-row:last-of-type { border-bottom: none; }
+
+.symptom-result-disease {
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 3px;
+}
+body:not(.dark-mode) .symptom-result-disease { color: #0f172a; }
+body.dark-mode       .symptom-result-disease { color: #f1f5f9; }
+
+.symptom-result-dept {
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+body:not(.dark-mode) .symptom-result-dept { color: #0d9488; }
+body.dark-mode       .symptom-result-dept { color: #5eead4; }
+
+.symptom-result-advice {
+  font-size: 0.78rem;
+  margin: 0;
+  line-height: 1.55;
+}
+body:not(.dark-mode) .symptom-result-advice { color: #475569; }
+body.dark-mode       .symptom-result-advice { color: rgba(203,213,225,0.85); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section class="home-hero">
+  <div class="hero-bg-image"></div>
+  <div class="hero-bg-overlay"></div>
+  <div class="hero-grid-overlay"></div>
+
+  <div class="hero-content">
+    <div class="container py-5">
+      <div class="row align-items-center gy-5">
+
+        <!-- Left: Brand + CTA -->
+        <div class="col-lg-6">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            AI-Powered Healthcare Platform
+          </div>
+
+          <h1 class="display-4 fw-bold lh-sm mb-4" style="font-family:'Cinzel',serif; letter-spacing:-0.5px;">
+            <span class="gradient-title">AuraNova</span><br>
+            <span class="hero-subtitle-text">Smart Care & Virtual Telemedicine</span>
+          </h1>
+
+          <p class="hero-tagline">
+            Connecting patients with top medical specialists via AI-driven diagnostics,
+           instant QR appointment passes,
+            and comprehensive Electronic Health Records — anytime, anywhere.
+          </p>
+
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <a href="{% if current_user.is_authenticated %}{{ url_for('appointment.list_appointments') }}{% else %}{{ url_for('appointment.book') }}{% endif %}" class="btn-hero-primary">
+              <i class="fas fa-calendar-check"></i> Book Consultation
+            </a>
+            <a href="{{ url_for('ai.prediction') }}" class="btn-hero-secondary">
+              <i class="fas fa-brain"></i> AI Risk Predictor
+            </a>
+          </div>
+
+          <!-- Trust badges -->
+          <!-- <div class="d-flex flex-wrap gap-4" style="font-size:0.8rem;">
+            <span><i class="fas fa-robot me-1" style="color:#2563eb;"></i> ML-Powered Diagnostics</span>
+            <span><i class="fas fa-clock me-1" style="color:#7c3aed;"></i> 24/7 Access</span>
+          </div> -->
+        </div>
+
+        <!-- Right: AI Symptom Widget -->
+        <div class="col-lg-5 ms-auto">
+          <div class="ai-widget">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,#0d9488,#3b82f6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-bolt" style="color:#fff; font-size:0.9rem;"></i>
+              </div>
+              <div>
+                <div class="ai-widget-title">Instant AI Symptom Check</div>
+                <div class="ai-widget-sub">Select symptoms</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              {% set syms = ['Fever','Cough','Chest Pain','Headache','Fatigue','Shortness of Breath','Nausea'] %}
+              {% for s in syms %}
+              <div class="symptom-chip">
+                <input type="checkbox" class="symptom-input" id="sym_{{ loop.index }}" value="{{ s|lower }}">
+                <label for="sym_{{ loop.index }}">{{ s }}</label>
+              </div>
+              {% endfor %}
+            </div>
+
+            <button id="run_symptom_checker_btn" class="btn-hero-primary w-100 justify-content-center" style="padding:12px 24px; border-radius:10px; font-size:0.92rem;">
+              <i class="fas fa-microscope"></i> Analyze Symptoms Now
+            </button>
+
+            <div id="symptom_results_container" class="mt-3"></div>
+
+            <!-- <div class="d-flex align-items-center gap-2 mt-4 pt-3" style="border-top:1px solid var(--border);">
+              <i class="fas fa-circle-check" style="color:#0d9488; font-size:0.85rem;"></i>
+              <span class="ai-widget-sub">Powered by scikit-learn ML models | Not a replacement for medical advice</span>
+            </div> -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ STATS BAR ══════════════════════════════ -->
+<!-- <div class="stats-bar">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">Specialist Doctors</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">10K+</div>
+        <div class="stat-label">Patients Served</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">99.4%</div>
+        <div class="stat-label">AI Accuracy Score</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Telemedicine Access</div>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<!-- ════════════════════════ QUICK ACTIONS (UPPER MIDDLE) ════════════════════════ -->
+<section class="cta-section py-5 my-3" style="background: linear-gradient(135deg, rgba(13,148,136,0.06) 0%, rgba(37,99,235,0.06) 100%); border-y: 1px solid var(--border);">
+  <div class="container text-center">
+    <div class="section-label mx-auto" style="display:inline-flex; margin-bottom:16px;">
+      <i class="fas fa-sparkles me-1 text-warning"></i> Instant Health Portal
+    </div>
+    <h2 class="section-title mb-2">Your Health, Reimagined</h2>
+    <p class="section-sub mx-auto mb-4" style="max-width:650px;">
+      Access AI-powered diagnostics, schedule specialist consultations, manage health records, and track active reminders — all in one unified portal.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.register') }}" class="btn-hero-primary" style="font-size:1rem; padding:14px 32px;">
+        <i class="fas fa-user-plus"></i> Create Free Account
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn-hero-secondary" style="font-size:1rem; padding:14px 32px;">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </a>
+      {% else %}
+      <a href="{% if current_user.role == 'Doctor' %}{{ url_for('doctor.dashboard') }}{% else %}{{ url_for('patient.dashboard') }}{% endif %}" class="btn-hero-primary shadow-sm" style="font-size:1rem; padding:14px 30px;">
+        <i class="fas fa-gauge-high"></i> Go to My Dashboard
+      </a>
+      <a href="{{ url_for('appointment.list_appointments') }}" class="btn-hero-secondary shadow-sm" style="font-size:1rem; padding:14px 30px; background:var(--bg-card); color:var(--text-1) !important; border:1.5px solid var(--border);">
+        <i class="fas fa-calendar-check text-primary me-1"></i> My Appointments
+      </a>
+      {% endif %}
+      <a href="{{ url_for('main.services') }}" class="btn-hero-secondary shadow-sm" style="font-size:1rem; padding:14px 30px; background:var(--bg-card); color:var(--text-1) !important; border:1.5px solid var(--border);">
+        <i class="fas fa-stethoscope text-info me-1"></i> Explore Services
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FEATURES ═══════════════════════════════ -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label"><i class="fas fa-layer-group me-1"></i> Integrated </div>
+      <h2 class="section-title mb-2">Everything You Need for Digital Healthcare</h2>
+      <p class="section-sub">A complete suite of telemedicine, AI diagnostics, and patient record management</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- AI Triage -->
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('triage_chat.home') }}" class="feat-card">
+          <div class="feat-icon-wrap teal">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h5>AI Health Assistant</h5>
+          <p>Instant symptoms analysis, disease lookup, and triage guidance powered by medical NLP.</p>
+          <span class="feat-link teal">Start Chat <i class="fas fa-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <!-- Telemedicine -->
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('appointment.book') }}" class="feat-card">
+          <div class="feat-icon-wrap blue">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <h5>Specialist Booking</h5>
+          <p>Instant appointment passes, QR code tickets, and HD video consultations with verified doctors.</p>
+          <span class="feat-link blue">Book Now <i class="fas fa-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <!-- Disease Predictor -->
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('ai.prediction') }}" class="feat-card">
+          <div class="feat-icon-wrap purple">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h5>AI Risk Predictor</h5>
+          <span class="feat-link purple">Run Predictor <i class="fas fa-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <!-- EHR / PDF -->
+      <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('patient.ehr') }}" class="feat-card">
+          <div class="feat-icon-wrap rose">
+            <i class="fas fa-file-medical"></i>
+          </div>
+          <h5>EHR & PDF Records</h5>
+          <p>ReportLab-generated PDF prescriptions, lab reports, and secure Electronic Health Records.</p>
+          <span class="feat-link rose">Open EHR <i class="fas fa-arrow-right"></i></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ DEPARTMENTS ══════════════════════════════ -->
+<section class="depts-section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-5 gap-3">
+      <div>
+        <div class="section-label"><i class="fas fa-hospital me-1"></i> Specializations</div>
+        <h2 class="section-title mb-0" style="font-size:2rem;">Medical Departments</h2>
+        <p class="section-sub mb-0" style="margin-top:8px; font-size:0.92rem;">Find specialists across all key healthcare departments</p>
+      </div>
+      <a href="{{ url_for('main.departments') }}" class="btn-hero-secondary" style="padding:10px 24px; font-size:0.85rem;">
+        View All <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for dept in departments %}
+      <div class="col-lg-4 col-md-6">
+        <div class="dept-card">
+          <div class="dept-icon-wrap">
+            <i class="fas {{ dept.icon }}"></i>
+          </div>
+          <h6>{{ dept.name }}</h6>
+          <p>{{ dept.description }}</p>
+          <a href="{{ url_for('appointment.book', department_id=dept.id) }}" class="dept-btn">
+            Book Consultation <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ai_checker.js') }}"></script>
+{% endblock %}

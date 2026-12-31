@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% block title %}AI Health Predictor - AuraNova Health{% endblock %}
+
+{% block content %}
+<section class="page-hero hero-ai pattern-ecg mb-4">
+  <div class="container text-center">
+  
+    <h1 class="fw-bold mb-3">AI Disease &amp; Risk Predictor</h1>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- ── Prediction Form ─────────────────────────────────── -->
+    <div class="col-lg-7">
+      <div class="sc-card p-4 p-md-5">
+        <div class="d-flex align-items-center mb-4">
+          <i class="fas fa-brain fa-2x text-primary me-3"></i>
+          <div>
+            <h3 class="fw-bold mb-0">AI Health Predictor</h3>
+          </div>
+        </div>
+
+        <form method="POST" id="predForm">
+          {{ form.hidden_tag() }}
+
+          <!-- Model selector -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Select AI Model</label>
+            <select name="prediction_type" class="form-select fw-bold text-primary">
+              <option value="Diabetes Risk">Diabetes Risk Predictor</option>
+              <option value="Cardiovascular Risk">Cardiovascular Disease Predictor</option>
+              <option value="Health Risk Score">Overall Health Risk Score</option>
+            </select>
+          </div>
+
+          <!-- Gender (keep as select) -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Gender</label>
+            {{ form.gender(class="form-select") }}
+          </div>
+
+          <!-- Sliders grid -->
+          <div class="row g-4">
+
+            <!-- Age -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">Age <small class="text-muted fw-normal">(years)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(79,70,229,0.12);color:#4f46e5;font-size:0.9rem;" id="lbl_age">45</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_age" min="1" max="100" step="1" value="45"
+                       oninput="syncSlider('age', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">1 yr</small><small class="text-muted">100 yr</small>
+                </div>
+                <input type="hidden" name="age" id="age" value="45">
+              </div>
+            </div>
+
+            <!-- Glucose -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">Glucose <small class="text-muted fw-normal">(mg/dL)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(5,150,105,0.12);color:#059669;font-size:0.9rem;" id="lbl_glucose">110</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_glucose" min="50" max="300" step="1" value="110"
+                       oninput="syncSlider('glucose', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">50</small><small class="text-muted">300 mg/dL</small>
+                </div>
+                <input type="hidden" name="glucose" id="glucose" value="110">
+              </div>
+            </div>
+
+            <!-- Blood Pressure -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">Blood Pressure <small class="text-muted fw-normal">(mmHg)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(220,38,38,0.10);color:#dc2626;font-size:0.9rem;" id="lbl_blood_pressure">120</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_blood_pressure" min="60" max="200" step="1" value="120"
+                       oninput="syncSlider('blood_pressure', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">60</small><small class="text-muted">200 mmHg</small>
+                </div>
+                <input type="hidden" name="blood_pressure" id="blood_pressure" value="120">
+              </div>
+            </div>
+
+            <!-- BMI -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">BMI <small class="text-muted fw-normal">(kg/m²)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(245,158,11,0.12);color:#d97706;font-size:0.9rem;" id="lbl_bmi">24.5</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_bmi" min="10" max="55" step="0.5" value="24.5"
+                       oninput="syncSlider('bmi', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">10</small><small class="text-muted">55 kg/m²</small>
+                </div>
+                <input type="hidden" name="bmi" id="bmi" value="24.5">
+              </div>
+            </div>
+
+            <!-- Cholesterol -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">Cholesterol <small class="text-muted fw-normal">(mg/dL)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(139,92,246,0.12);color:#7c3aed;font-size:0.9rem;" id="lbl_cholesterol">190</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_cholesterol" min="100" max="400" step="1" value="190"
+                       oninput="syncSlider('cholesterol', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">100</small><small class="text-muted">400 mg/dL</small>
+                </div>
+                <input type="hidden" name="cholesterol" id="cholesterol" value="190">
+              </div>
+            </div>
+
+            <!-- Heart Rate -->
+            <div class="col-md-6">
+              <div class="slider-field">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label fw-semibold mb-0">Max Heart Rate <small class="text-muted fw-normal">(bpm)</small></label>
+                  <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:rgba(239,68,68,0.10);color:#ef4444;font-size:0.9rem;" id="lbl_heart_rate">140</span>
+                </div>
+                <input type="range" class="sc-slider" id="sl_heart_rate" min="50" max="220" step="1" value="140"
+                       oninput="syncSlider('heart_rate', this.value)">
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">50</small><small class="text-muted">220 bpm</small>
+                </div>
+                <input type="hidden" name="heart_rate" id="heart_rate" value="140">
+              </div>
+            </div>
+
+          </div><!-- /row -->
+
+          <!-- Reference ranges info -->
+          <div class="mt-4 p-3 rounded-3" style="background:rgba(13,148,136,0.07);border:1px solid rgba(13,148,136,0.18);">
+            <h6 class="fw-bold mb-2" style="color:#0d9488;"><i class="fas fa-circle-info me-1"></i>Normal Reference Ranges</h6>
+            <div class="row g-1" style="font-size:0.78rem;">
+              <div class="col-6"><i class="fas fa-check-circle text-success me-1"></i><strong>Glucose:</strong> 70–99 mg/dL (fasting)</div>
+              <div class="col-6"><i class="fas fa-check-circle text-success me-1"></i><strong>BP:</strong> 90–120 mmHg (systolic)</div>
+              <div class="col-6"><i class="fas fa-check-circle text-success me-1"></i><strong>BMI:</strong> 18.5–24.9 (normal)</div>
+              <div class="col-6"><i class="fas fa-check-circle text-success me-1"></i><strong>Cholesterol:</strong> &lt;200 mg/dL</div>
+              <div class="col-6"><i class="fas fa-check-circle text-success me-1"></i><strong>Heart Rate:</strong> 60–100 bpm (rest)</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary-sc w-100 btn-lg fw-bold">
+              <i class="fas fa-brain me-2"></i>Run AI Prediction
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── AI Output & History ─────────────────────────────── -->
+    <div class="col-lg-5">
+      {% if result %}
+        <div class="sc-card p-4 mb-4 border-start border-4 border-primary">
+          <h4 class="fw-bold mb-2"><i class="fas fa-chart-pie text-primary me-2"></i>Prediction Result</h4>
+          <h5 class="fw-bold text-dynamic-head">{{ result.type }}:
+            <span class="badge {% if 'Low' in result.result %}bg-success{% elif 'High' in result.result or 'Risk' in result.result %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+              {{ result.result }}
+            </span>
+          </h5>
+          <p class="text-muted small">Model Confidence Score: <strong>{{ result.confidence }}%</strong></p>
+          <div class="p-3 rounded-3 mt-3" style="background:rgba(5,150,105,0.07);border:1px solid rgba(5,150,105,0.2);">
+            <h6 class="fw-bold mb-1" style="color:#059669;"><i class="fas fa-lightbulb me-1"></i>Personalized Recommendation:</h6>
+            <p class="small mb-0 text-dynamic-head">{{ result.recommendation }}</p>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="sc-card p-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-clock-rotate-left text-muted me-2"></i>My AI Predictions History</h5>
+        {% if past_predictions %}
+          <div class="list-group list-group-flush">
+            {% for pred in past_predictions %}
+            <div class="list-group-item px-0 border-0 border-bottom pb-2 mb-1">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="text-primary small">{{ pred.prediction_type }}</strong>
+                <small class="text-muted">{{ pred.created_at.strftime('%b %d, %Y') }}</small>
+              </div>
+              <p class="mb-1 small fw-bold text-dynamic-head">{{ pred.result }}</p>
+              <p class="mb-0 small text-muted text-truncate">{{ pred.recommendation }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small py-3 mb-0 text-center"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-30"></i>No past AI predictions logged.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* ── Range Slider Styling ──────────────────────────────────── */
+.slider-field {
+  padding: 12px 16px 10px;
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.slider-field:hover {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.08);
+}
+.sc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(to right, #0d9488 0%, #0d9488 var(--pct,50%), #e2e8f0 var(--pct,50%), #e2e8f0 100%);
+  outline: none;
+  cursor: pointer;
+  margin: 6px 0 4px;
+  transition: background 0.15s;
+}
+.sc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #0d9488;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(13,148,136,0.4);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.sc-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.sc-slider::-moz-range-thumb {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #0d9488;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(13,148,136,0.4);
+  cursor: pointer;
+}
+</style>
+
+{% block extra_js %}
+<script>
+function syncSlider(field, val) {
+  document.getElementById(field).value = val;
+  document.getElementById('lbl_' + field).textContent = val;
+
+  /* Update the track fill colour via CSS custom property */
+  const sl = document.getElementById('sl_' + field);
+  const min = parseFloat(sl.min), max = parseFloat(sl.max), v = parseFloat(val);
+  const pct = ((v - min) / (max - min) * 100).toFixed(1) + '%';
+  sl.style.setProperty('--pct', pct);
+  sl.style.background =
+    `linear-gradient(to right,#0d9488 0%,#0d9488 ${pct},#e2e8f0 ${pct},#e2e8f0 100%)`;
+}
+
+/* Init fill on page load */
+document.addEventListener('DOMContentLoaded', function () {
+  ['age','glucose','blood_pressure','bmi','cholesterol','heart_rate'].forEach(function(f) {
+    const sl = document.getElementById('sl_' + f);
+    if (sl) syncSlider(f, sl.value);
+  });
+});
+</script>
+{% endblock %}
+{% endblock %}

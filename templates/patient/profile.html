@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Patient Medical Profile - SmartCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="sc-card p-4 p-md-5">
+        <h3 class="fw-bold mb-4"><i class="fas fa-user-edit text-primary me-2"></i>Manage Medical Profile & History </h3>
+        
+        <form method="POST" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.name.label(class="form-label fw-semibold") }}
+              {{ form.name(class="form-control") }}
+            </div>
+            </div>
+            <div class="col-md-4">
+              {{ form.dob.label(class="form-label fw-semibold") }}
+              {{ form.dob(class="form-control", type="date") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.gender.label(class="form-label fw-semibold") }}
+              {{ form.gender(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.blood_group.label(class="form-label fw-semibold") }}
+              {{ form.blood_group(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.emergency_contact.label(class="form-label fw-semibold") }}
+              {{ form.emergency_contact(class="form-control") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.profile_image.label(class="form-label fw-semibold") }}
+              {{ form.profile_image(class="form-control") }}
+            </div>
+            <div class="col-12">
+              {{ form.address.label(class="form-label fw-semibold") }}
+              {{ form.address(class="form-control", rows="2") }}
+            </div>
+            <div class="col-12">
+              {{ form.allergies.label(class="form-label fw-semibold text-danger") }}
+              {{ form.allergies(class="form-control", rows="2", placeholder="e.g. Penicillin, Peanuts, Pollen") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.medical_history.label(class="form-label fw-semibold") }}
+              {{ form.medical_history(class="form-control", rows="3", placeholder="Past surgeries, chronic diseases...") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.family_history.label(class="form-label fw-semibold") }}
+              {{ form.family_history(class="form-control", rows="3", placeholder="Family history of diabetes, hypertension...") }}
+            </div>
+          </div>
+          
+          <div class="mt-4">
+            {{ form.submit(class="btn btn-primary-sc w-100") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

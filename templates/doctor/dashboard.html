@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Clinical Workspace — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard">
+  <div class="container py-3">
+    
+    <!-- Top Header Banner -->
+    <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold fs-4 shadow-sm" style="width: 58px; height: 58px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); flex-shrink: 0;">
+          <i class="fas fa-user-doctor"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <span class="badge bg-success bg-opacity-20 text-success px-3 py-1 rounded-pill fw-bold" style="font-size: 0.75rem;">
+              <span class="pulse-dot-green me-1"></span>Verified Medical Specialist
+            </span>
+            <span class="badge bg-teal bg-opacity-20 text-info px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.75rem;">
+              <i class="fas fa-stethoscope me-1"></i>{{ doctor.specialization }}
+            </span>
+          </div>
+          <h2 class="fw-bold text-dynamic-head mb-0">Dr. {{ current_user.name if (current_user.is_authenticated and current_user.name) else 'Doctor' }}'s Clinical Workspace</h2>
+          <p class="text-dynamic-sub small mb-0"><i class="fas fa-graduation-cap me-1 text-teal"></i>{{ doctor.qualification }} • Experience: {{ doctor.experience_years }} Years • Availability: {{ doctor.availability_schedule }}</p>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('doctor.schedule') }}" class="btn btn-primary-sc rounded-pill px-4 shadow-sm">
+          <i class="fas fa-clock me-2"></i>Manage Schedule
+        </a>
+        <a href="{{ url_for('feedback.list_feedback') }}" class="btn btn-outline-warning rounded-pill px-3.5 shadow-sm fw-bold">
+          <i class="fas fa-star me-1"></i>Patient Reviews
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Clinical Shortcuts Ribbon -->
+    <div class="sc-glass-card p-3 mb-4 border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="fw-bold text-dynamic-head small text-uppercase me-2" style="letter-spacing: 0.05em;"><i class="fas fa-bolt text-teal me-1"></i>Clinical Tools:</span>
+        <a href="{{ url_for('appointment.list_appointments') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"><i class="fas fa-calendar-check me-1"></i>All Consultations</a>
+        <a href="{{ url_for('doctor.schedule') }}" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold"><i class="fas fa-calendar-days me-1"></i>Consultation Shift</a>
+        <a href="{{ url_for('feedback.list_feedback') }}" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold"><i class="fas fa-star-half-stroke me-1"></i>Care Feedback</a>
+        <a href="{{ url_for('main.contact') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold"><i class="fas fa-headset me-1"></i>Hospital Helpdesk</a>
+      </div>
+      <span class="badge bg-teal bg-opacity-15 text-info px-3 py-1.5 rounded-pill fw-bold" style="font-size:0.75rem;"><i class="fas fa-circle-dot text-success me-1"></i>Doctor Session Active</span>
+    </div>
+
+    <!-- Stat Metric Cards (Clickable) -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <a href="#queueTable" class="text-decoration-none">
+          <div class="p-4 text-white rounded-4 shadow-md h-100 position-relative overflow-hidden metric-hover-card" style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;">
+            <i class="fas fa-user-clock position-absolute end-0 bottom-0 mb-3 me-3 opacity-20" style="font-size: 4rem;"></i>
+            <h6 class="fw-bold text-uppercase mb-1 fs-7" style="color: rgba(255,255,255,0.9) !important; letter-spacing: 0.05em;">Today's Consultations</h6>
+            <h2 class="fw-extrabold text-white mb-0 display-5" style="color: #ffffff !important;">{{ today_appointments|length }}</h2>
+            <span class="small text-white-50 mt-2 d-inline-block"><i class="fas fa-calendar-check me-1"></i>Active Today Queue <i class="fas fa-arrow-down ms-1"></i></span>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="#queueTable" class="text-decoration-none">
+          <div class="p-4 text-white rounded-4 shadow-md h-100 position-relative overflow-hidden metric-hover-card" style="background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;">
+            <i class="fas fa-file-prescription position-absolute end-0 bottom-0 mb-3 me-3 opacity-20" style="font-size: 4rem;"></i>
+            <h6 class="fw-bold text-uppercase mb-1 fs-7" style="color: rgba(255,255,255,0.9) !important; letter-spacing: 0.05em;">Total Prescriptions Issued</h6>
+            <h2 class="fw-extrabold text-white mb-0 display-5" style="color: #ffffff !important;">{{ total_prescriptions }}</h2>
+            <span class="small text-white-50 mt-2 d-inline-block"><i class="fas fa-file-pdf me-1"></i>Digital PDF EHR Records</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('feedback.list_feedback') }}" class="text-decoration-none">
+          <div class="p-4 text-white rounded-4 shadow-md h-100 position-relative overflow-hidden metric-hover-card" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;">
+            <i class="fas fa-star position-absolute end-0 bottom-0 mb-3 me-3 opacity-20" style="font-size: 4rem;"></i>
+            <h6 class="fw-bold text-uppercase mb-1 fs-7" style="color: rgba(255,255,255,0.9) !important; letter-spacing: 0.05em;">Patient Care Rating</h6>
+            <h2 class="fw-extrabold text-white mb-0 display-5" style="color: #ffffff !important;">{{ doctor.rating }} <span class="fs-4 text-white-50">/ 5.0</span></h2>
+            <span class="small text-white-50 mt-2 d-inline-block"><i class="fas fa-thumbs-up me-1"></i>View Patient Reviews <i class="fas fa-arrow-right ms-1"></i></span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Appointments Consultation Queue Table -->
+    <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg" id="queueTable">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h4 class="fw-bold mb-1 text-dynamic-head"><i class="fas fa-list-check text-teal me-2"></i>Appointments &amp; Patient Consultation Queue</h4>
+          <small class="text-dynamic-sub">Manage scheduled consultations, approve bookings, and issue digital prescriptions</small>
+        </div>
+        <span class="badge bg-teal bg-opacity-20 text-info px-3 py-1.5 rounded-pill fw-bold"><i class="fas fa-circle-dot text-success me-1"></i>Live Clinical Queue</span>
+      </div>
+
+      {% if all_appointments %}
+        <div class="table-responsive">
+          <table class="table table-dynamic table-hover align-middle mb-0" style="border-radius: 16px; overflow: hidden;">
+            <thead>
+              <tr>
+                <th class="py-3 px-3">Patient Details</th>
+                <th class="py-3 px-3">Scheduled Date &amp; Time</th>
+                <th class="py-3 px-3">Symptoms / Reason</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3" style="min-width: 320px;">Clinical Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in all_appointments %}
+              <tr>
+                <td class="px-3 py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <div>
+                      <strong class="text-dynamic-head fs-6 d-block">{{ appt.patient.user.name }}</strong>
+                      <small class="text-info fw-semibold"><i class="fas fa-droplet me-1"></i>Blood Group: {{ appt.patient.blood_group or 'N/A' }}</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0.5 ms-1" title="View Patient Medical Summary" onclick="showPatientSummary({{ appt.patient.id }})">
+                      <i class="fas fa-id-card"></i>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-3 py-3">
+                  <strong class="text-dynamic-head">{{ appt.appointment_date }}</strong><br/>
+                  <small class="text-warning fw-bold"><i class="fas fa-clock me-1"></i>{{ appt.time_slot }}</small>
+                </td>
+                <td class="px-3 py-3 text-row-reason small" style="max-width: 220px;">{{ appt.reason or 'General checkup' }}</td>
+                <td class="px-3 py-3">
+                  {% if appt.status == 'Cancelled' %}
+                    <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm d-inline-flex align-items-center gap-1" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                      <i class="fas fa-ban"></i><span>Cancelled</span>
+                    </span>
+                  {% elif appt.prescription or appt.status == 'Completed' %}
+                    <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm d-inline-flex align-items-center gap-1" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                      <i class="fas fa-circle-check"></i><span>Completed</span>
+                    </span>
+                  {% else %}
+                    <div class="d-flex flex-column gap-1">
+                      {% if appt.status != 'Approved' %}
+                        <!-- Approve Button -->
+                        <button type="button"
+                          class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-sm"
+                          onclick="openApproveModal({{ appt.id }}, '{{ appt.patient.user.name }}', {{ 'true' if appt.prescription else 'false' }})">
+                          <i class="fas fa-check-circle"></i> Approve
+                        </button>
+                      {% else %}
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                          <i class="fas fa-circle-check me-1"></i>Approved
+                        </span>
+                      {% endif %}
+                      <!-- Reject Button -->
+                      <button type="button"
+                        class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1"
+                        onclick="openRejectModal({{ appt.id }}, '{{ appt.patient.user.name }}')">
+                        <i class="fas fa-times-circle"></i> Reject
+                      </button>
+                    </div>
+                  {% endif %}
+                </td>
+                <td class="px-3 py-3">
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <!-- QR Pass Button -->
+                    <a href="{{ url_for('appointment.ticket', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info rounded-pill px-2.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" title="View Patient QR Pass">
+                      <i class="fas fa-qrcode"></i><span>QR Pass</span>
+                    </a>
+
+                    {% if appt.status == 'Cancelled' %}
+                      <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.35);"><i class="fas fa-ban me-1"></i>Appointment Cancelled</span>
+                    {% else %}
+                      <!-- Prescribe / Edit PDF Button -->
+                      {% if appt.prescription %}
+                        <a href="{{ url_for('doctor.write_prescription', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-2.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none;" title="Edit Prescribed PDF Record">
+                          <i class="fas fa-file-pen"></i><span>Edit Prescribed PDF</span>
+                        </a>
+                      {% else %}
+                        <a href="{{ url_for('doctor.write_prescription', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-2.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none;" title="Write Digital Prescription">
+                          <i class="fas fa-file-prescription"></i><span>Prescribe</span>
+                        </a>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-dynamic-sub">
+          <i class="fas fa-user-clock fa-3x text-secondary mb-3 opacity-50"></i>
+          <h5 class="text-dynamic-head">No Patient Consultations Scheduled</h5>
+          <p class="mb-0 small">No patient appointments are in your queue currently.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════ CUSTOM OVERLAY MODAL SYSTEM ═══════ -->
+<!-- Single overlay backdrop — controlled entirely by JS, no Bootstrap modal class -->
+<div id="scOverlay" onclick="scCloseAll()" style="
+  display:none; position:fixed; inset:0; z-index:1055;
+  background:rgba(15,23,42,0.55); backdrop-filter:blur(3px);
+  align-items:center; justify-content:center;"></div>
+
+<!-- ── APPROVE MODAL ─────────────────────────── -->
+<div id="scApproveBox" style="
+  display:none; position:fixed; z-index:1060;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(420px,92vw); border-radius:20px;
+  background:var(--bg-card,#fff); box-shadow:0 25px 60px rgba(0,0,0,0.22);
+  padding:32px 28px 24px;">
+  <button onclick="scCloseAll()" style="position:absolute;top:16px;right:18px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#94a3b8;">&times;</button>
+  <div style="text-align:center;margin-bottom:18px;">
+    <div style="width:64px;height:64px;border-radius:50%;background:rgba(5,150,105,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+      <i class="fas fa-circle-check" style="font-size:1.8rem;color:#059669;"></i>
+    </div>
+    <h5 style="font-weight:700;margin-bottom:4px;" class="text-dynamic-head">Approve Appointment</h5>
+    <p id="scApproveMsg" style="font-size:0.88rem;margin:0;" class="text-dynamic-sub"></p>
+  </div>
+  <div id="scApprovePrescWarn" style="display:none;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);margin-bottom:16px;font-size:0.85rem;color:#dc2626;">
+    <i class="fas fa-triangle-exclamation me-1"></i>
+    <strong>Prescription required first.</strong> Please write a prescription before approving this appointment.
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+    <button onclick="scCloseAll()" class="btn btn-outline-secondary rounded-pill px-4">Cancel</button>
+    <button id="scApproveBtn" class="btn btn-success text-white rounded-pill px-4 fw-bold shadow-sm">
+      <i class="fas fa-check me-1"></i>Yes, Approve
+    </button>
+  </div>
+</div>
+
+<!-- ── REJECT MODAL ──────────────────────────── -->
+<div id="scRejectBox" style="
+  display:none; position:fixed; z-index:1060;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(460px,92vw); border-radius:20px;
+  background:var(--bg-card,#fff); box-shadow:0 25px 60px rgba(0,0,0,0.22);
+  padding:32px 28px 24px;">
+  <button onclick="scCloseAll()" style="position:absolute;top:16px;right:18px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#94a3b8;">&times;</button>
+  <div style="text-align:center;margin-bottom:18px;">
+    <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,0.10);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+      <i class="fas fa-times-circle" style="font-size:1.8rem;color:#dc2626;"></i>
+    </div>
+    <h5 style="font-weight:700;margin-bottom:4px;" class="text-dynamic-head">Reject Appointment</h5>
+    <p id="scRejectMsg" style="font-size:0.88rem;margin:0;" class="text-dynamic-sub"></p>
+  </div>
+  <label style="font-weight:600;display:block;margin-bottom:6px;" class="text-dynamic-head">
+    Reason for Rejection <span style="color:#ef4444;">*</span>
+  </label>
+  <textarea id="scRejectReason" rows="3" class="form-control" 
+    placeholder="e.g. Doctor unavailable, rescheduling required..."
+    style="border-radius:10px;font-size:0.88rem;"></textarea>
+  <div id="scRejectErr" style="display:none;color:#dc2626;font-size:0.82rem;margin-top:6px;">
+    <i class="fas fa-circle-exclamation me-1"></i>Please provide a reason before rejecting.
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+    <button onclick="scCloseAll()" class="btn btn-outline-secondary rounded-pill px-4">Cancel</button>
+    <button onclick="scSubmitReject()" class="btn btn-danger text-white rounded-pill px-4 fw-bold shadow-sm">
+      <i class="fas fa-times me-1"></i>Confirm Rejection
+    </button>
+  </div>
+</div>
+
+<!-- Hidden forms -->
+<form id="scApproveForm" method="POST" style="display:none;"></form>
+<form id="scRejectForm" method="POST" style="display:none;">
+  <input type="hidden" name="cancel_reason" id="scRejectReasonHidden">
+</form>
+
+<!-- ── Patient EHR Summary Modal (keep Bootstrap for this one) ── -->
+<div class="modal fade" id="patientSummaryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg rounded-4" style="background: #1e293b; color: #fff;">
+      <div class="modal-header border-bottom border-secondary border-opacity-25 p-4">
+        <h5 class="modal-title fw-bold" id="patientModalName"><i class="fas fa-user-circle text-teal me-2"></i>Patient EHR Summary</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="patientModalBody">
+        <div class="text-center py-4">
+          <i class="fas fa-spinner fa-spin fa-2x text-info"></i>
+          <p class="mt-2 text-muted">Loading Patient EHR...</p>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary border-opacity-25 p-3">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ════════════════════════════════════════════════════════════
+   CUSTOM SC MODAL SYSTEM — no Bootstrap backdrop involved
+   ════════════════════════════════════════════════════════════ */
+const scOverlay     = document.getElementById('scOverlay');
+const scApproveBox  = document.getElementById('scApproveBox');
+const scRejectBox   = document.getElementById('scRejectBox');
+let   _scRejectId   = null;
+
+function scOpen(boxEl) {
+  scOverlay.style.display     = 'flex';
+  boxEl.style.display         = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function scCloseAll() {
+  scOverlay.style.display      = 'none';
+  scApproveBox.style.display   = 'none';
+  scRejectBox.style.display    = 'none';
+  document.body.style.overflow = '';
+}
+
+/* ESC key closes */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') scCloseAll(); });
+
+/* ── Approve ──────────────────────────────────────────────── */
+function openApproveModal(apptId, patientName, hasPrescription) {
+  document.getElementById('scApproveMsg').textContent =
+    `Appointment for ${patientName} will be marked as Approved.`;
+
+  const btn  = document.getElementById('scApproveBtn');
+  const warn = document.getElementById('scApprovePrescWarn');
+
+  if (!hasPrescription) {
+    warn.style.display   = 'block';
+    btn.disabled         = true;
+    btn.style.opacity    = '0.45';
+    btn.onclick          = null;
+  } else {
+    warn.style.display   = 'none';
+    btn.disabled         = false;
+    btn.style.opacity    = '1';
+    btn.onclick = function () {
+      const f = document.getElementById('scApproveForm');
+      f.action = `/doctor/appointment/${apptId}/status/Approved`;
+      f.submit();
+    };
+  }
+
+  scOpen(scApproveBox);
+}
+
+/* ── Reject ───────────────────────────────────────────────── */
+function openRejectModal(apptId, patientName) {
+  _scRejectId = apptId;
+  document.getElementById('scRejectMsg').textContent =
+    `You are about to reject the appointment for ${patientName}.`;
+  document.getElementById('scRejectReason').value = '';
+  document.getElementById('scRejectErr').style.display = 'none';
+  scOpen(scRejectBox);
+}
+
+function scSubmitReject() {
+  const reason = document.getElementById('scRejectReason').value.trim();
+  if (!reason) {
+    document.getElementById('scRejectErr').style.display = 'block';
+    return;
+  }
+  document.getElementById('scRejectReasonHidden').value = reason;
+  const f = document.getElementById('scRejectForm');
+  f.action = `/doctor/appointment/${_scRejectId}/status/Cancelled`;
+  scCloseAll();
+  f.submit();
+}
+
+/* ── Patient EHR Summary Modal (Bootstrap — separate) ──────── */
+function showPatientSummary(patientId) {
+  const modalEl = document.getElementById('patientSummaryModal');
+  const bodyEl  = document.getElementById('patientModalBody');
+  const nameEl  = document.getElementById('patientModalName');
+  const modal   = bootstrap.Modal.getOrCreateInstance(modalEl);
+  modal.show();
+
+  bodyEl.innerHTML = `<div class="text-center py-4">
+    <i class="fas fa-spinner fa-spin fa-2x text-info"></i>
+    <p class="mt-2 text-muted">Loading Patient EHR details...</p>
+  </div>`;
+
+  fetch(`/doctor/patient/${patientId}/summary`)
+    .then(r => r.json())
+    .then(data => {
+      nameEl.innerHTML = `<i class="fas fa-notes-medical text-teal me-2"></i>Patient EHR: <strong>${data.name}</strong>`;
+      bodyEl.innerHTML = `
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
+              <span class="text-muted small d-block">Full Name</span><strong>${data.name}</strong>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
+              <span class="text-muted small d-block">Email &amp; Emergency Contact</span>
+              <strong>${data.email}</strong> &bull; <span class="text-warning">${data.emergency_contact}</span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
+              <span class="text-muted small d-block">Blood Group</span>
+              <strong class="text-danger"><i class="fas fa-droplet me-1"></i>${data.blood_group}</strong>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
+              <span class="text-muted small d-block">Gender</span><strong>${data.gender}</strong>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-40 border border-secondary border-opacity-25">
+              <span class="text-muted small d-block">Date of Birth</span><strong>${data.dob}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 h-100">
+              <h6 class="fw-bold text-danger mb-2"><i class="fas fa-triangle-exclamation me-1"></i>Known Allergies</h6>
+              <p class="small mb-0">${data.allergies}</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25 h-100">
+              <h6 class="fw-bold text-info mb-2"><i class="fas fa-file-medical me-1"></i>Medical &amp; Family History</h6>
+              <p class="small mb-1"><strong>Personal:</strong> ${data.medical_history}</p>
+              <p class="small mb-0"><strong>Family:</strong> ${data.family_history}</p>
+            </div>
+          </div>
+        </div>`;
+    })
+    .catch(() => {
+      bodyEl.innerHTML = `<div class="alert alert-danger">Error loading patient details.</div>`;
+    });
+}
+</script>
+{% endblock %}

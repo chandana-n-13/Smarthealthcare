@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AuraNova Health & Telemedicine Platform - AI-powered EHR, appointments, video consultation and prescriptions.">
+  <title>{% block title %}AuraNova Health - AI Healthcare &amp; Telemedicine Platform{% endblock %}</title>
+
+  <!-- Modern Ultra-Premium Google Fonts: Plus Jakarta Sans, Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Gradient Accent Strip -->
+  {% if current_user.is_authenticated and current_user.role == 'Doctor' %}
+  <!-- Doctor: clinical emerald-teal accent strip -->
+  <div style="height:3.5px;background:linear-gradient(90deg, #059669 0%, #0d9488 35%, #0284c7 70%, #6366f1 100%);width:100%;position:fixed;top:0;z-index:1090;"></div>
+  {% elif current_user.is_authenticated and current_user.role == 'Admin' %}
+  <!-- Admin: royal indigo-purple accent strip -->
+  <div style="height:3.5px;background:linear-gradient(90deg, #4f46e5 0%, #7c3aed 40%, #0284c7 75%, #0d9488 100%);width:100%;position:fixed;top:0;z-index:1090;"></div>
+  {% else %}
+  <!-- Patient / Guest: vibrant multi-tone health accent strip -->
+  <div style="height:3.5px;background:linear-gradient(90deg, #0d9488 0%, #0284c7 35%, #7c3aed 70%, #f43f5e 100%);width:100%;position:fixed;top:0;z-index:1090;"></div>
+  {% endif %}
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-auranova" style="margin-top:3.5px;">
+    <div class="container-fluid" style="max-width:1440px; padding:0 24px;">
+      <a class="nav-brand" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AuraNova Health Logo" class="nav-brand-logo">
+        <div class="nav-brand-text">
+          <span class="brand-name">AuraNova</span>
+          <span class="brand-sub">Health &amp; Telemedicine</span>
+        </div>
+      </a>
+      
+      <!-- Responsive Hamburger Toggler -->
+      <button class="navbar-toggler border-0 p-2 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navMainCollapse" aria-controls="navMainCollapse" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fas fa-bars" style="color:#5eead4;font-size:1.25rem;"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMainCollapse">
+        <ul class="nav-links my-2 my-lg-0 mx-auto">
+          {% if current_user.is_authenticated and current_user.role == 'Doctor' %}
+            <!-- ═══ DOCTOR CLINICAL NAVBAR ═══ -->
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'doctor.dashboard' %}active{% endif %}" href="{{ url_for('doctor.dashboard') }}">
+                <span class="pulse-dot-green me-1"></span><i class="fas fa-gauge-high me-1"></i>Dashboard
+              </a>
+            </li>
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'appointment.list_appointments' %}active{% endif %}" href="{{ url_for('appointment.list_appointments') }}">
+                <i class="fas fa-calendar-check me-1 text-teal"></i>Appointments
+              </a>
+            </li>
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'doctor.schedule' %}active{% endif %}" href="{{ url_for('doctor.schedule') }}">
+                <i class="fas fa-clock me-1 text-info"></i>My Schedule
+              </a>
+            </li>
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'feedback.list_feedback' %}active{% endif %}" href="{{ url_for('feedback.list_feedback') }}">
+                <i class="fas fa-star me-1 text-warning"></i>Patient Reviews &amp; Ratings
+              </a>
+            </li>
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}">
+                <i class="fas fa-headset me-1 text-muted"></i>Support
+              </a>
+            </li>
+
+          {% elif current_user.is_authenticated and current_user.role == 'Admin' %}
+            <!-- ═══ ADMIN SYSTEM NAVBAR ═══ -->
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+                <i class="fas fa-gauge-high me-1"></i>Dashboard
+              </a>
+            </li>
+            <li><a class="nav-pill {% if request.endpoint == 'main.departments' %}active{% endif %}" href="{{ url_for('main.departments') }}"><i class="fas fa-hospital me-1 text-info"></i>Departments</a></li>
+            <li><a class="nav-pill {% if request.endpoint == 'main.doctors' %}active{% endif %}" href="{{ url_for('main.doctors') }}"><i class="fas fa-user-doctor me-1 text-success"></i>Doctors Directory</a></li>
+            <li><a class="nav-pill {% if request.endpoint == 'admin.support_inbox' %}active{% endif %}" href="{{ url_for('admin.support_inbox') }}"><i class="fas fa-inbox me-1 text-warning"></i>Support Inbox</a></li>
+
+          {% elif current_user.is_authenticated and current_user.role == 'Patient' %}
+            <!-- ═══ PATIENT PORTAL NAVBAR ═══ -->
+            <li><a class="nav-pill p-home" href="{{ url_for('main.index') }}"><i class="fas fa-house-medical me-1"></i>Home</a></li>
+            <li>
+              <a class="nav-pill p-services {% if request.endpoint == 'appointment.list_appointments' %}active{% endif %}" href="{{ url_for('appointment.list_appointments') }}">
+                <i class="fas fa-calendar-check me-1 text-info"></i>My Appointments
+              </a>
+            </li>
+            <li>
+              <a class="nav-pill {% if request.endpoint == 'patient.prescriptions' or request.endpoint == 'patient.view_prescription' %}active{% endif %}" href="{{ url_for('patient.prescriptions') }}">
+                <i class="fas fa-file-prescription me-1 text-teal"></i>My Prescriptions
+              </a>
+            </li>
+            <li><a class="nav-pill p-about" href="{{ url_for('main.about') }}"><i class="fas fa-circle-info me-1"></i>About &amp; Services</a></li>
+            <li><a class="nav-pill p-depts" href="{{ url_for('main.departments') }}"><i class="fas fa-hospital me-1"></i>Departments</a></li>
+            <li><a class="nav-pill p-doctors" href="{{ url_for('main.doctors') }}"><i class="fas fa-user-doctor me-1"></i>Doctors</a></li>
+            <li><a class="nav-pill p-reviews" href="{{ url_for('feedback.list_feedback') }}"><i class="fas fa-star me-1 text-warning"></i>Doctor Reviews &amp; Ratings</a></li>
+            
+            <!-- AI Suite Dropdown -->
+            <li class="dropdown">
+              <a class="nav-pill p-ai dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="fas fa-sparkles text-warning me-1"></i>AI Suite
+              </a>
+              <ul class="dropdown-menu shadow-lg border-0 rounded-4 mt-2">
+                <li><a class="dropdown-item py-2" href="{{ url_for('ai.prediction') }}"><i class="fas fa-brain text-primary me-2"></i>AI Disease Risk Predictor</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('ai.health_tips') }}"><i class="fas fa-heart-pulse text-danger me-2"></i>AI Personalized Health Tips</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('ai.lab_analyzer') }}"><i class="fas fa-file-waveform text-info me-2"></i>PDF Lab Report AI Analyzer</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('triage_chat.home') }}"><i class="fas fa-robot text-success me-2"></i>AuraNova AI Health Assistant</a></li>
+              </ul>
+            </li>
+
+            <li>
+              <a class="nav-pill p-remind position-relative" href="{{ url_for('reminder.list_reminders') }}">
+                <i class="fas fa-bell me-1"></i>Reminders
+                <span id="reminderNavBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem;display:none;">0</span>
+              </a>
+            </li>
+            <li><a class="nav-pill p-contact" href="{{ url_for('main.contact') }}"><i class="fas fa-headset me-1"></i>Support</a></li>
+
+          {% else %}
+            <!-- ═══ GUEST DEFAULT NAVBAR ═══ -->
+            <li><a class="nav-pill p-home {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}"><i class="fas fa-house-medical me-1"></i>Home</a></li>
+            <li><a class="nav-pill p-about {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}"><i class="fas fa-circle-info me-1"></i>About</a></li>
+            <li><a class="nav-pill p-services {% if request.endpoint == 'main.services' %}active{% endif %}" href="{{ url_for('main.services') }}"><i class="fas fa-briefcase-medical me-1"></i>Services</a></li>
+            <li><a class="nav-pill p-depts {% if request.endpoint == 'main.departments' %}active{% endif %}" href="{{ url_for('main.departments') }}"><i class="fas fa-hospital me-1"></i>Departments</a></li>
+            <li><a class="nav-pill p-doctors {% if request.endpoint == 'main.doctors' %}active{% endif %}" href="{{ url_for('main.doctors') }}"><i class="fas fa-user-doctor me-1"></i>Doctors</a></li>
+            <li><a class="nav-pill p-contact {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}"><i class="fas fa-headset me-1"></i>Support</a></li>
+          {% endif %}
+        </ul>
+        
+        <div class="nav-controls d-flex align-items-center gap-2">
+          <!-- Dark / Light Mode Toggle -->
+          <button id="darkModeToggle" class="dm-toggle" title="Toggle theme">
+            <i id="darkModeIcon" class="fas fa-moon dm-icon"></i>
+            <span class="dm-label">Theme</span>
+          </button>
+
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('notification.list_notifications') }}" class="btn btn-outline-secondary position-relative rounded-circle p-2" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-color:rgba(255,255,255,0.15);color:rgba(203,213,225,0.9);" title="Notifications">
+              <i class="fas fa-bell" style="font-size:0.9rem;"></i>
+            </a>
+            
+            <div class="dropdown">
+              <button class="btn btn-primary-sc dropdown-toggle d-flex align-items-center gap-2 nav-user-btn" type="button" data-bs-toggle="dropdown" style="font-size:0.85rem;">
+                <i class="fas fa-user-circle fa-lg"></i>
+                <span>{{ current_user.name }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow">
+                {% if current_user.role == 'Admin' %}
+                  <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fas fa-chart-line me-2 text-primary"></i>Admin Dashboard</a></li>
+                {% elif current_user.role == 'Doctor' %}
+                  <li class="px-3 py-1"><small class="text-muted text-uppercase fw-bold" style="font-size:0.68rem;letter-spacing:0.08em;"><i class="fas fa-stethoscope me-1 text-success"></i>Doctor Account</small></li>
+                  <li><a class="dropdown-item" href="{{ url_for('doctor.dashboard') }}"><i class="fas fa-gauge-high me-2 text-success"></i>My Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('doctor.schedule') }}"><i class="fas fa-clock me-2 text-info"></i>Schedule &amp; Profile</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('appointment.list_appointments') }}"><i class="fas fa-calendar-check me-2 text-primary"></i>My Appointments</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('feedback.list_feedback') }}"><i class="fas fa-star me-2 text-warning"></i>Patient Reviews &amp; Ratings</a></li>
+                {% else %}
+                  <li><a class="dropdown-item" href="{{ url_for('patient.dashboard') }}"><i class="fas fa-columns me-2 text-primary"></i>Patient Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('patient.prescriptions') }}"><i class="fas fa-file-prescription me-2 text-teal"></i>My Prescriptions</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('appointment.list_appointments') }}"><i class="fas fa-calendar-check me-2 text-info"></i>My Appointments</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('feedback.list_feedback') }}"><i class="fas fa-star me-2 text-warning"></i>Doctor Reviews &amp; Ratings</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('ai.lab_analyzer') }}"><i class="fas fa-file-waveform me-2 text-warning"></i>PDF AI Analyzer</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('ai.health_tips') }}"><i class="fas fa-heart-pulse me-2 text-success"></i>AI Health Tips</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('patient.ehr') }}"><i class="fas fa-file-medical me-2 text-success"></i>EHR Records</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('reminder.list_reminders') }}"><i class="fas fa-bell me-2 text-warning"></i>My Reminders</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('patient.profile') }}"><i class="fas fa-user me-2 text-info"></i>My Profile</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-nav-signin">Sign In</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-nav-register">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Global Confirmation Modal (replaces browser confirm dialogs) -->
+  <div class="modal fade" id="globalConfirmModal" tabindex="-1" aria-hidden="true" style="z-index: 1095;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background: #ffffff;">
+        <div class="modal-header border-0 py-3 px-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff !important;">
+          <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2 mb-0" style="color: #ffffff !important;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" style="height:24px;width:24px;object-fit:contain;border-radius:6px;background:white;padding:2px;">
+            <span style="color: #ffffff !important; font-weight: 700;">AuraNova Health</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <div class="mb-3">
+            <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.6rem;">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+          </div>
+          <h6 class="fw-bold mb-2 text-dark" id="globalConfirmModalTitle">Confirmation</h6>
+          <p class="text-muted small mb-0 fs-6" id="globalConfirmModalMessage">Are you sure you want to perform this action?</p>
+        </div>
+        <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold border btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold btn-sm" id="globalConfirmModalBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Alert Modal (replaces browser alert dialogs) -->
+  <div class="modal fade" id="globalAlertModal" tabindex="-1" aria-hidden="true" style="z-index: 1095;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; background: #ffffff;">
+        <div class="modal-header border-0 py-3 px-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff !important;">
+          <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2 mb-0" style="color: #ffffff !important;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" style="height:24px;width:24px;object-fit:contain;border-radius:6px;background:white;padding:2px;">
+            <span style="color: #ffffff !important; font-weight: 700;">AuraNova Health</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <div class="mb-3">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center" style="width: 56px; height: 56px; font-size: 1.5rem;">
+              <i class="fas fa-info-circle"></i>
+            </div>
+          </div>
+          <p class="fw-semibold text-dark mb-0 fs-6" id="globalAlertModalMessage">Notification</p>
+        </div>
+        <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex justify-content-center">
+          <button type="button" class="btn btn-primary-sc rounded-pill px-4 fw-semibold btn-sm" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2" style="font-family:'Syne',sans-serif;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AuraNova Logo" style="height:36px; width:36px; object-fit:contain;" class="rounded-2">
+            Aura<span style="color:#a78bfa;">Nova</span>
+          </h4>
+          <p>Next-generation AI-powered Telemedicine and Electronic Health Record platform connecting patients with top medical specialists anywhere, anytime.</p>
+        </div>
+        <div class="col-lg-2 col-6">
+          <h5 class="mb-3">Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+            <li><a href="{{ url_for('main.services') }}">Services</a></li>
+            <li><a href="{{ url_for('main.doctors') }}">Find Doctors</a></li>
+            <li><a href="{{ url_for('ai.prediction') }}">AI Predictor</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3 col-6">
+          <h5 class="mb-3">Modules</h5>
+          <ul class="list-unstyled">
+            <li><a href="{{ url_for('appointment.book') }}">Book Appointment</a></li>
+            <li><a href="{{ url_for('patient.ehr') }}">EHR Records</a></li>
+            <li><a href="{{ url_for('reminder.list_reminders') }}">Smart Reminders</a></li>
+            <li><a href="{{ url_for('feedback.list_feedback') }}">Patient Feedback</a></li>
+            <li><a href="{{ url_for('main.contact') }}">Support &amp; Help</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3">
+          <h5 class="mb-3">Emergency & Support</h5>
+          <p class="mb-3"><i class="fas fa-envelope text-primary me-2"></i> auranova.care@gmail.com</p>
+          <p class="small text-muted mb-0"><i class="fas fa-shield-heart me-1 text-success"></i> 24/7 Verified AI Healthcare &amp; Telemedicine Support</p>
+        </div>
+      </div>
+      <hr class="my-4 border-secondary">
+      <div class="text-center text-muted small">
+        © 2026 AuraNova Healthcare &amp; Telemedicine Platform. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  <!-- Global Custom Modals JS (Replaces native browser confirm/alert) -->
+  <script>
+  window.confirmAction = function(event, message) {
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
+    const target = event ? (event.target || event.srcElement) : null;
+    const form = target ? (target.tagName === 'FORM' ? target : target.closest('form')) : null;
+
+    const modalEl = document.getElementById('globalConfirmModal');
+    const msgEl = document.getElementById('globalConfirmModalMessage');
+    const btnEl = document.getElementById('globalConfirmModalBtn');
+
+    if (msgEl) msgEl.textContent = message || 'Are you sure you want to proceed?';
+
+    const bsModal = new bootstrap.Modal(modalEl);
+
+    const newBtn = btnEl.cloneNode(true);
+    btnEl.parentNode.replaceChild(newBtn, btnEl);
+
+    newBtn.addEventListener('click', function() {
+      bsModal.hide();
+      if (form) {
+        form.submit();
+      }
+    });
+
+    bsModal.show();
+    return false;
+  };
+
+  window.customAlert = function(message) {
+    const modalEl = document.getElementById('globalAlertModal');
+    const msgEl = document.getElementById('globalAlertModalMessage');
+    if (msgEl) msgEl.textContent = message;
+    const bsModal = new bootstrap.Modal(modalEl);
+    bsModal.show();
+  };
+
+  window.alert = function(msg) {
+    customAlert(msg);
+  };
+  </script>
+
+  <!-- Dark Mode Script -->
+  <script>
+  (function() {
+    const body = document.body;
+    const toggle = document.getElementById('darkModeToggle');
+    const icon = document.getElementById('darkModeIcon');
+    const label = toggle ? toggle.querySelector('.dm-label') : null;
+    
+    function applyTheme(dark) {
+      if (dark) {
+        body.classList.add('dark-mode');
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (icon) { icon.className = 'fas fa-sun dm-icon'; icon.style.color = '#fde047'; }
+        if (label) { label.textContent = 'Light Mode'; }
+      } else {
+        body.classList.remove('dark-mode');
+        document.documentElement.setAttribute('data-theme', 'light');
+        if (icon) { icon.className = 'fas fa-moon dm-icon'; icon.style.color = '#38bdf8'; }
+        if (label) { label.textContent = 'Dark Mode'; }
+      }
+    }
+
+    const saved = localStorage.getItem('auranova_dark');
+    const initialDark = saved !== null ? saved === 'true' : false;
+    applyTheme(initialDark);
+
+    if (toggle) {
+      toggle.addEventListener('click', function() {
+        const isDark = body.classList.contains('dark-mode');
+        applyTheme(!isDark);
+        localStorage.setItem('auranova_dark', String(!isDark));
+      });
+    }
+  })();
+  </script>
+
+  {% if current_user.is_authenticated %}
+  <script>
+  function fetchReminderBadge() {
+    fetch('/reminders/today-count')
+      .then(r => r.json())
+      .then(data => {
+        const badge = document.getElementById('reminderNavBadge');
+        if (badge) {
+          const total = (data.today || 0) + (data.overdue || 0);
+          badge.textContent = total > 9 ? '9+' : total;
+          badge.style.display = total > 0 ? 'inline-block' : 'none';
+        }
+      }).catch(() => {});
+  }
+  fetchReminderBadge();
+  setInterval(fetchReminderBadge, 60000);
+  </script>
+  {% endif %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

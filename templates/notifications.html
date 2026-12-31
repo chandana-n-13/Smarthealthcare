@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Notifications &amp; Activity Alerts — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard" style="min-height: 88vh;">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        
+        <!-- Header Card -->
+        <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge bg-teal bg-opacity-20 text-info px-3 py-1.5 rounded-pill fw-bold mb-2">
+              <i class="fas fa-bell me-1"></i>Inbox &amp; Alerts
+            </span>
+            <h2 class="fw-bold text-dynamic-head mb-1">Notifications &amp; Activity Alerts</h2>
+            <p class="text-dynamic-sub small mb-0">System updates, appointment scheduling notifications, and health reminders</p>
+          </div>
+          {% if notifications %}
+            <form method="POST" action="{{ url_for('notification.clear_all') }}" onsubmit="return confirmAction(event, 'Are you sure you want to clear all notifications?')">
+              <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="fas fa-trash-can me-1"></i>Clear All Notifications
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm rounded-4 mb-4" role="alert">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Notifications Container -->
+        <div class="sc-glass-card p-4 p-md-4 border-0 shadow-lg">
+          {% if notifications %}
+            <div class="d-flex flex-column gap-3">
+              {% for n in notifications %}
+                <div class="p-3.5 rounded-4 notif-item-card d-flex justify-content-between align-items-start gap-3">
+                  <div class="d-flex align-items-start gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mt-1 shadow-sm" style="background: linear-gradient(135deg, rgba(13, 148, 136, 0.18) 0%, rgba(2, 132, 199, 0.18) 100%); color: #0d9488; width: 46px; height: 46px; flex-shrink: 0; border: 1.5px solid rgba(13, 148, 136, 0.3);">
+                      {% if n.type == 'Appointment' %}
+                        <i class="fas fa-calendar-check fs-5 text-teal"></i>
+                      {% elif n.type == 'Prescription' %}
+                        <i class="fas fa-file-prescription fs-5 text-success"></i>
+                      {% elif n.type == 'Payment' %}
+                        <i class="fas fa-receipt fs-5 text-warning"></i>
+                      {% else %}
+                        <i class="fas fa-bell fs-5 text-info"></i>
+                      {% endif %}
+                    </div>
+                    <div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h6 class="fw-bold text-dynamic-head mb-0 fs-6">{{ n.title }}</h6>
+                        {% if n.type == 'Appointment' %}
+                          <span class="badge bg-teal bg-opacity-20 text-info rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.72rem;">
+                            <i class="fas fa-calendar-check me-1"></i>Appointment
+                          </span>
+                        {% elif n.type == 'Prescription' %}
+                          <span class="badge bg-success bg-opacity-20 text-success rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.72rem;">
+                            <i class="fas fa-file-prescription me-1"></i>Prescription
+                          </span>
+                        {% elif n.type == 'Payment' %}
+                          <span class="badge bg-warning bg-opacity-20 text-warning rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.72rem;">
+                            <i class="fas fa-receipt me-1"></i>Payment
+                          </span>
+                        {% else %}
+                          <span class="badge rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.72rem; background: rgba(99,102,241,0.15); color: #6366f1;">
+                            <i class="fas fa-shield-halved me-1"></i>System
+                          </span>
+                        {% endif %}
+                      </div>
+                      <p class="text-dynamic-head fw-medium mb-1" style="font-size: 0.93rem; line-height: 1.55;">{{ n.message }}</p>
+                      <small class="text-dynamic-sub opacity-85" style="font-size: 0.78rem;">
+                        <i class="far fa-clock me-1 text-teal"></i>{{ n.created_at.strftime('%d %b %Y • %I:%M %p') }}
+                      </small>
+                    </div>
+                  </div>
+
+                  <!-- Individual Delete Button -->
+                  <form method="POST" action="{{ url_for('notification.delete', notif_id=n.id) }}" onsubmit="return confirmAction(event, 'Delete this notification?')" class="flex-shrink-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;" title="Delete Notification">
+                      <i class="fas fa-trash-alt" style="font-size: 0.82rem;"></i>
+                    </button>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-dynamic-sub">
+              <i class="fas fa-bell-slash fa-3x text-secondary mb-3 opacity-40"></i>
+              <h5 class="text-dynamic-head fw-bold">No Notifications Present</h5>
+              <p class="mb-0 small">You're all caught up! You will receive alerts here for appointments, prescriptions, and health reminders.</p>
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

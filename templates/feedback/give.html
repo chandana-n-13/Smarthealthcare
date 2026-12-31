@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Rate &amp; Review Doctor - AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-reviews" style="min-height: 88vh;">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-7 col-md-9">
+        <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg">
+          
+          <div class="text-center mb-4">
+            <span class="badge px-3 py-2 rounded-pill fw-bold mb-2 text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+              <i class="fas fa-star me-1"></i>Patient Rating &amp; Feedback
+            </span>
+            <h2 class="fw-bold text-dynamic-head mb-1">Rate &amp; Review Your Doctor</h2>
+            <p class="text-dynamic-sub small">Share your consultation experience to help fellow patients and improve healthcare quality.</p>
+          </div>
+
+          <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <!-- Doctor Selector -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-dynamic-head">Select Doctor <span class="text-danger">*</span></label>
+              {% if doctor %}
+                <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+                <div class="p-3.5 rounded-4 d-flex align-items-center gap-3" style="background: rgba(13, 148, 136, 0.08); border: 1.5px solid rgba(13, 148, 136, 0.28);">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center text-white shadow-sm" style="width: 52px; height: 52px; background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); flex-shrink: 0;">
+                    <i class="fas fa-user-md fa-lg"></i>
+                  </div>
+                  <div>
+                    <h5 class="fw-bold text-dynamic-head mb-1 fs-5">Dr. {{ doctor.user.name }}</h5>
+                    <span class="badge bg-teal bg-opacity-20 text-info fw-semibold small" style="font-size:0.8rem;">
+                      <i class="fas fa-stethoscope me-1"></i>{{ doctor.specialization }}
+                    </span>
+                  </div>
+                </div>
+              {% else %}
+                <select name="doctor_id" class="form-select" required>
+                  <option value="">-- Select Doctor to Review --</option>
+                  {% for doc in doctors %}
+                    <option value="{{ doc.id }}">Dr. {{ doc.user.name }} ({{ doc.specialization }})</option>
+                  {% endfor %}
+                </select>
+              {% endif %}
+            </div>
+
+            <!-- Star Rating Selection -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-dynamic-head d-block">Overall Rating <span class="text-danger">*</span></label>
+              <select name="rating" class="form-select fw-bold" required>
+                <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent Specialist Care</option>
+                <option value="4">⭐⭐⭐⭐ 4 Stars - Good Consultation</option>
+                <option value="3">⭐⭐⭐ 3 Stars - Average Service</option>
+                <option value="2">⭐⭐ 2 Stars - Needs Improvement</option>
+                <option value="1">⭐ 1 Star - Unsatisfactory</option>
+              </select>
+            </div>
+
+            <!-- Review Notes -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-dynamic-head">Write Your Review &amp; Consultation Experience</label>
+              <textarea name="review" class="form-control" rows="4" placeholder="Describe your experience with the doctor, diagnosis accuracy, demeanor, and guidance..."></textarea>
+            </div>
+
+            <!-- Complaint / Issue (Optional) -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold text-warning">Report Complaint or Issue (Optional)</label>
+              <textarea name="complaint" class="form-control" rows="2" placeholder="Mention any delay, technical difficulty, or issue experienced..."></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-4">
+              <button type="submit" class="btn w-100 py-3 fw-bold rounded-pill shadow-sm" style="font-size:1rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff !important; border: none;">
+                <i class="fas fa-paper-plane me-2"></i>Submit Doctor Review &amp; Rating
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

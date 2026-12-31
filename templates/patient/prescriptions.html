@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block title %}My Prescriptions &amp; Clinical Advice — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard" style="min-height: 88vh;">
+  <div class="container py-3">
+    
+    <!-- Top Header Banner -->
+    <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge px-3 py-1 rounded-pill fw-bold mb-2 text-white" style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); font-size: 0.8rem; letter-spacing: 0.04em;">
+          <i class="fas fa-file-prescription me-1"></i>Patient Clinical Portal
+        </span>
+        <h2 class="fw-bold text-dynamic-head mb-1">My Doctor Prescriptions &amp; Medication Plans</h2>
+        <p class="text-dynamic-sub small mb-0">
+          <i class="fas fa-notes-medical text-teal me-1"></i>Access digital prescriptions, dosage schedules, diagnosis details, and official PDF documents
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('appointment.list_appointments') }}" class="btn btn-outline-secondary rounded-pill px-3 shadow-sm fw-semibold">
+          <i class="fas fa-calendar-check me-1"></i>My Appointments
+        </a>
+        <a href="{{ url_for('appointment.book') }}" class="btn btn-primary-sc rounded-pill px-4 shadow-sm">
+          <i class="fas fa-calendar-plus me-1"></i>Book New Consultation
+        </a>
+      </div>
+    </div>
+
+    <!-- Prescriptions Metric Stats Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-md-4">
+        <div class="p-3.5 text-white rounded-4 shadow-sm h-100" style="background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase small fw-bold text-white-50">Total Prescriptions</span>
+              <h3 class="fw-extrabold text-white mb-0 mt-1">{{ prescriptions|length }}</h3>
+            </div>
+            <i class="fas fa-file-prescription fa-2x text-white-50"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="p-3.5 text-white rounded-4 shadow-sm h-100" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase small fw-bold text-white-50">Verified Medical Records</span>
+              <h3 class="fw-extrabold text-white mb-0 mt-1">100% Digital</h3>
+            </div>
+            <i class="fas fa-shield-halved fa-2x text-white-50"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <div class="p-3.5 text-white rounded-4 shadow-sm h-100" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase small fw-bold text-white-50">Official Doctor Signed</span>
+              <h3 class="fw-extrabold text-white mb-0 mt-1">Ready for Pharmacy</h3>
+            </div>
+            <i class="fas fa-check-double fa-2x text-white-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prescriptions List Section -->
+    {% if prescriptions %}
+      <div class="d-flex flex-column gap-4">
+        {% for rx in prescriptions %}
+          <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg position-relative overflow-hidden rounded-4" id="rx-card-{{ rx.id }}">
+            
+            <!-- Card Header: Doctor & Prescription Meta -->
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+              <div class="d-flex align-items-center gap-3">
+                <div class="p-3 rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 56px; height: 56px; background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);">
+                  <i class="fas fa-user-md fa-2x"></i>
+                </div>
+                <div>
+                  <h4 class="fw-bold mb-0 text-dynamic-head">Dr. {{ rx.doctor.user.name }}</h4>
+                  <p class="text-dynamic-sub small mb-0 fw-medium">
+                    <span class="text-teal fw-bold">{{ rx.doctor.specialization }}</span> • {{ rx.doctor.qualification }}
+                    {% if rx.doctor.department %}
+                      <span class="badge bg-info bg-opacity-15 text-info rounded-pill ms-2 px-2.5 py-0.5 fw-bold">{{ rx.doctor.department.name }}</span>
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-md-end">
+                <span class="badge rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="background: rgba(124, 58, 237, 0.15); color: #7c3aed !important; border: 1px solid rgba(124, 58, 237, 0.3);">
+                  <i class="fas fa-hashtag me-1"></i>Rx #{{ "%05d"|format(rx.id) }}
+                </span>
+                <div class="mt-1 small fw-semibold text-dynamic-sub">
+                  <i class="fas fa-calendar-day me-1 text-teal"></i>{{ rx.created_at.strftime('%d %B %Y at %I:%M %p') }}
+                </div>
+                {% if rx.appointment %}
+                  <div class="small fw-semibold text-muted">
+                    <i class="fas fa-ticket me-1 text-warning"></i>Appointment: #SC-{{ rx.appointment.id }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Diagnosis & Treatment Advice Box -->
+            <div class="row g-3 mb-4">
+              <div class="col-lg-6">
+                <div class="p-3.5 rounded-4 h-100" style="background: rgba(13, 148, 136, 0.08); border: 1.5px solid rgba(13, 148, 136, 0.28);">
+                  <h6 class="fw-bold mb-2 text-teal d-flex align-items-center fs-6">
+                    <i class="fas fa-stethoscope me-2"></i>Clinical Diagnosis &amp; Findings
+                  </h6>
+                  <p class="text-dynamic-head mb-0 fw-bold fs-6" style="white-space: pre-line;">
+                    {{ rx.diagnosis or 'Diagnosis completed by doctor.' }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="p-3.5 rounded-4 h-100" style="background: rgba(2, 132, 199, 0.08); border: 1.5px solid rgba(2, 132, 199, 0.28);">
+                  <h6 class="fw-bold mb-2 text-info d-flex align-items-center fs-6">
+                    <i class="fas fa-heart-circle-check me-2"></i>Treatment Advice &amp; Lifestyle Guidance
+                  </h6>
+                  <p class="text-dynamic-head mb-0 small fw-medium" style="white-space: pre-line; line-height: 1.6;">
+                    {{ rx.treatment_advice or 'Follow regular dosage and stay hydrated.' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prescribed Medications Table -->
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-dynamic-head mb-0 fs-6">
+                  <i class="fas fa-pills text-warning me-2"></i>Prescribed Medications ({{ rx.medicines|length }})
+                </h6>
+                <span class="badge bg-secondary bg-opacity-20 text-dynamic-sub rounded-pill px-2.5 py-1 small fw-bold">
+                  Pharmacist Verified
+                </span>
+              </div>
+
+              {% if rx.medicines %}
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle mb-0" style="border-radius: 12px; overflow: hidden; border-color: var(--border) !important;">
+                    <thead>
+                      <tr style="background: #0d9488; color: #ffffff !important;">
+                        <th class="py-2.5 px-3 text-white fw-bold">#</th>
+                        <th class="py-2.5 px-3 text-white fw-bold">Medicine Name</th>
+                        <th class="py-2.5 px-3 text-white fw-bold">Dosage</th>
+                        <th class="py-2.5 px-3 text-white fw-bold">Frequency</th>
+                        <th class="py-2.5 px-3 text-white fw-bold">Duration</th>
+                        <th class="py-2.5 px-3 text-white fw-bold">Special Instructions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for med in rx.medicines %}
+                      <tr style="background: var(--bg-card);">
+                        <td class="py-3 px-3 fw-bold" style="color: var(--text-muted) !important;">{{ loop.index }}</td>
+                        <td class="py-3 px-3">
+                          <strong class="fs-6 text-dynamic-head">{{ med.name }}</strong>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="badge px-3 py-1.5 rounded-pill fw-bold text-white shadow-sm" style="background: #0284c7; font-size: 0.85rem;">
+                            {{ med.dosage }}
+                          </span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="badge px-3 py-1.5 rounded-pill fw-bold shadow-sm" style="background: #fef08a; color: #854d0e !important; border: 1px solid #fde047; font-size: 0.85rem;">
+                            <i class="fas fa-clock me-1"></i>{{ med.frequency }}
+                          </span>
+                        </td>
+                        <td class="py-3 px-3">
+                          <span class="badge px-3 py-1.5 rounded-pill fw-bold text-white shadow-sm" style="background: #059669; font-size: 0.85rem;">
+                            {{ med.duration }}
+                          </span>
+                        </td>
+                        <td class="py-3 px-3 fw-medium text-dynamic-sub small">
+                          <i class="fas fa-circle-info text-teal me-1"></i>{{ med.instructions or 'As directed by physician' }}
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <div class="p-3 text-center rounded-3 bg-secondary bg-opacity-10 text-muted small">
+                  No individual medications listed for this prescription.
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Action Buttons: Print, View Digital Slip, Download PDF -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top" style="border-color: rgba(226, 232, 240, 0.8) !important;">
+              <div class="d-flex align-items-center gap-2 text-dynamic-sub small fw-semibold">
+                <i class="fas fa-signature text-teal"></i>
+                <span>Digitally Certified by <strong class="text-dynamic-head">Dr. {{ rx.doctor.user.name }}</strong></span>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <!-- View Printable Digital Prescription Slip -->
+                <a href="{{ url_for('patient.view_prescription', prescription_id=rx.id) }}" class="btn btn-outline-info rounded-pill px-3.5 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm">
+                  <i class="fas fa-file-lines"></i><span>View Digital Slip</span>
+                </a>
+
+                <!-- Download Official PDF -->
+                {% if rx.pdf_path %}
+                  <a href="{{ url_for('patient.download_file', filename=rx.pdf_path) }}" class="btn btn-success rounded-pill px-4 py-2 fw-bold text-white d-inline-flex align-items-center gap-1 shadow-sm" target="_blank" download>
+                    <i class="fas fa-file-pdf"></i><span>Download PDF</span>
+                  </a>
+                  <a href="{{ url_for('patient.download_file', filename=rx.pdf_path) }}" class="btn btn-primary-sc rounded-pill px-3.5 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" target="_blank">
+                    <i class="fas fa-arrow-up-right-from-square"></i><span>Open PDF</span>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sc-glass-card p-5 text-center shadow-lg border-0 rounded-4">
+        <i class="fas fa-file-prescription fa-4x text-secondary mb-3 opacity-40"></i>
+        <h4 class="text-dynamic-head fw-bold">No Prescriptions Available</h4>
+        <p class="text-dynamic-sub small max-w-md mx-auto mb-4">
+          You do not have any prescriptions prescribed by doctors yet. Once your doctor completes an appointment and writes a prescription, it will appear here with complete medication instructions and downloadable PDFs.
+        </p>
+        <a href="{{ url_for('appointment.book') }}" class="btn btn-primary-sc rounded-pill px-4">
+          <i class="fas fa-calendar-plus me-1"></i>Book Doctor Consultation
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

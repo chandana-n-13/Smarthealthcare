@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% block title %}AI PDF Lab Report Analyzer - SmartCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header Banner -->
+  <div class="p-4 p-md-5 mb-4 text-white rounded-3 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #0d9488 100%);">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-2 gap-2">
+          <span class="badge bg-teal text-white px-3 py-2 rounded-pill fw-bold" style="background:#14b8a6!important"><i class="fas fa-file-pdf me-1"></i> PDF Medical AI</span>
+          <span class="badge bg-light text-dark px-3 py-2 rounded-pill fw-semibold"><i class="fas fa-robot text-primary me-1"></i> AI Powered Extraction</span>
+        </div>
+        <h2 class="fw-bold text-white mb-2">AI PDF Lab Report Analyzer & Diagnostic Explainer</h2>
+        <p class="mb-0 text-white-50 fs-6">Upload your PDF lab reports or medical documents. Our AI Engine extracts biomarker metrics, auto-detects test panels, and provides instant diagnostic insights.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        {% if patient %}
+        <div class="p-3 rounded-3 text-start" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2)">
+          <div class="small text-white-50 fw-semibold mb-1">PATIENT PROFILE</div>
+          <div class="fw-bold text-white">{{ patient.user.name }}</div>
+          <div class="small text-white-50"><i class="fas fa-tint text-danger me-1"></i>{{ patient.blood_group or 'N/A' }} &nbsp;|&nbsp; <i class="fas fa-venus-mars me-1"></i>{{ patient.gender or 'N/A' }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Upload Card -->
+  <div class="card border-0 shadow-sm mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0fdf4 0%, #e6fffa 100%); border-left: 5px solid #10b981 !important;">
+    <div class="card-body p-4">
+      <div class="row align-items-center">
+        <div class="col-md-7 mb-3 mb-md-0">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 54px; height: 54px; font-size: 24px;">
+              <i class="fas fa-file-pdf"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold text-dark mb-1"><i class="fas fa-magic text-success me-1"></i> Upload PDF Report for AI Analysis</h5>
+              <p class="text-muted small mb-0">Upload any digital PDF lab report (CBC, Lipid, Diabetes, KFT, LFT) or medical document for instant AI extraction & risk assessment.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <form action="{{ url_for('ai.upload_pdf_lab_report') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2 align-items-md-end">
+            <div class="input-group">
+              <input type="file" name="pdf_file" class="form-control form-control-sm border-success" accept=".pdf" required>
+              <button type="submit" class="btn btn-success btn-sm fw-bold px-3">
+                <i class="fas fa-upload me-1"></i> AI Analyze PDF
+              </button>
+            </div>
+            <small class="text-muted" style="font-size: 0.78rem;">Max file size: 16 MB | Format: .pdf</small>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if uploaded_filename %}
+  <div class="alert bg-success-subtle border-success text-success d-flex align-items-center gap-2 mb-4 rounded-3 p-3 shadow-sm">
+    <i class="fas fa-check-circle fa-lg"></i>
+    <div>
+      <strong>Uploaded & Processed:</strong> <code>{{ uploaded_filename }}</code> — AI has extracted available laboratory values and auto-detected panel requirements.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Panel Selector Tabs -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-bold text-dark me-2"><i class="fas fa-vials text-success me-2"></i>Select Test Panel:</span>
+        {% for p_name in lab_panels.keys() %}
+        <a href="{{ url_for('ai.lab_analyzer', panel=p_name) }}"
+           class="btn btn-sm {% if panel == p_name %}btn-success fw-bold shadow-sm{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+          {% if p_name == 'CBC' %}<i class="fas fa-tint me-1"></i>{% elif p_name == 'Lipid Profile' %}<i class="fas fa-heart me-1 text-danger"></i>{% elif p_name == 'Diabetes' %}<i class="fas fa-cube me-1 text-warning"></i>{% elif p_name == 'KFT' %}<i class="fas fa-kidney me-1 text-info"></i>{% else %}<i class="fas fa-liver me-1 text-warning"></i>{% endif %}
+          {{ p_name }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: Lab Entry Form -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <div>
+            <h5 class="fw-bold mb-0"><i class="fas fa-edit text-success me-2"></i>{{ panel }} Panel Values</h5>
+            <small class="text-muted">Enter values manually or auto-filled from PDF</small>
+          </div>
+          <span class="badge bg-light text-dark border">{{ panel }}</span>
+        </div>
+        <div class="card-body p-4">
+          <form action="{{ url_for('ai.analyze_lab_report') }}" method="POST" id="labForm">
+            <input type="hidden" name="panel_type" value="{{ panel }}">
+
+            {% for field in fields %}
+            {% set field_key = field.replace(' ', '_').replace('(', '').replace(')', '').replace('/', '_') %}
+            {% set cur_val = extracted_values.get(field, '') if extracted_values else '' %}
+            <div class="mb-3">
+              <label for="lab_{{ field_key }}" class="form-label fw-semibold text-dark mb-1 d-flex justify-content-between">
+                <span>{{ field }}</span>
+                <small class="text-muted fw-normal">( {{ panel_units.get(field, '') }} )</small>
+              </label>
+              <div class="input-group">
+                <input type="number" step="0.01" min="0" id="lab_{{ field_key }}" name="lab_{{ field_key }}"
+                  class="form-control form-control-lg border-2 {% if cur_val %}is-valid{% endif %}"
+                  value="{{ cur_val }}"
+                  placeholder="Enter value..." style="border-color: #d1fae5;">
+                <span class="input-group-text bg-light text-muted small fw-semibold" style="min-width:80px">{{ panel_units.get(field, '') }}</span>
+              </div>
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-success w-100 mt-3 py-3 fw-bold fs-6 shadow-sm rounded-3">
+              <i class="fas fa-microscope me-2"></i>Run AI Diagnostic Analysis
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Analysis Results -->
+    <div class="col-lg-7">
+
+      {% if analysis_result %}
+      <!-- Summary Banner -->
+      <div class="alert {{ analysis_result.summary_class }} d-flex align-items-center justify-content-between mb-4 shadow-sm rounded-3 py-3 px-4 border-0">
+        <div>
+          <i class="fas {{ analysis_result.summary_icon }} fa-2x me-3"></i>
+          <strong class="fs-5">{{ analysis_result.summary_status }}</strong>
+        </div>
+        <div class="text-end small">
+          {% if analysis_result.total_biomarkers is defined %}
+          <div class="fw-bold">{{ analysis_result.abnormal_count }} / {{ analysis_result.total_biomarkers }} Abnormal</div>
+          <div class="opacity-75">{{ analysis_result.panel_type }} Panel</div>
+          {% else %}
+          <div class="fw-bold">{{ analysis_result.document_type or 'Medical PDF' }}</div>
+          <div class="opacity-75">General Analysis</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if analysis_result.warnings %}
+      {% for w in analysis_result.warnings %}
+      <div class="alert bg-warning-subtle text-dark border-warning small py-2 px-3 mb-3 rounded-3">
+        <i class="fas fa-info-circle me-1 text-warning"></i> {{ w }}
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      <!-- Tabular Lab Results -->
+      {% if analysis_result.results %}
+      <div class="d-flex flex-column gap-3 mb-4">
+        {% for item in analysis_result.results %}
+        <div class="card border-0 shadow-sm border-start border-4 {{ item.badge_class }}">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <h6 class="fw-bold mb-0 text-dark">{{ item.biomarker }}</h6>
+                <span class="badge {{ item.badge_class }} small px-2 py-1">{{ item.status }}</span>
+              </div>
+              <div class="fw-bold fs-5 text-dark">{{ item.value }} <small class="text-muted fw-normal fs-7">{{ item.unit }}</small></div>
+            </div>
+
+            <!-- Visual Range Gauge Bar -->
+            <div class="mb-2">
+              <div class="d-flex justify-content-between text-muted small mb-1">
+                <span>{{ item.range_low }} {{ item.unit }}</span>
+                <span class="fw-semibold text-dark">Normal Range</span>
+                <span>{{ item.range_high }} {{ item.unit }}</span>
+              </div>
+              <div class="progress rounded-pill" style="height: 8px; background:#f0fdf4">
+                <div class="progress-bar {{ item.bar_class }} rounded-pill" role="progressbar"
+                     style="width: {{ item.gauge_pct }}%" aria-valuenow="{{ item.gauge_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+            </div>
+
+            <!-- Clinical Explanation -->
+            <div class="bg-light p-2 rounded-2 mt-2">
+              <p class="mb-1 small text-secondary"><i class="fas fa-info-circle text-info me-1"></i><strong>What this means:</strong> {{ item.explanation }}</p>
+              <p class="mb-0 small text-dark"><i class="fas fa-lightbulb text-warning me-1"></i><strong>Action:</strong> {{ item.advice }}</p>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% elif analysis_result.findings %}
+      <!-- General PDF Analysis Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-file-alt text-primary me-2"></i>PDF Analysis Findings — {{ analysis_result.document_type }}</h6>
+        </div>
+        <div class="card-body p-4">
+          <h6 class="fw-bold text-secondary mb-2">Key Clinical Findings:</h6>
+          <ul class="list-group list-group-flush mb-4">
+            {% for finding in analysis_result.findings %}
+            <li class="list-group-item px-0 py-2 border-0 small text-dark">
+              <i class="fas fa-check text-success me-2"></i>{{ finding }}
+            </li>
+            {% endfor %}
+          </ul>
+
+          <h6 class="fw-bold text-secondary mb-2">AI Recommended Actions:</h6>
+          <ul class="list-group list-group-flush">
+            {% for rec in analysis_result.recommendations %}
+            <li class="list-group-item px-0 py-2 border-0 small text-dark">
+              <i class="fas fa-arrow-right text-primary me-2"></i>{{ rec }}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if analysis_result.extracted_text_preview or analysis_result.raw_text_snippet %}
+      <!-- Extracted Raw Text Accordion -->
+      <div class="accordion border-0 shadow-sm rounded-3 overflow-hidden mb-4" id="textPreviewAccordion">
+        <div class="accordion-item border-0">
+          <h2 class="accordion-header" id="headingText">
+            <button class="accordion-button collapsed bg-light py-2 small fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapseText">
+              <i class="fas fa-code me-2 text-muted"></i>View Extracted PDF Raw Text Preview
+            </button>
+          </h2>
+          <div id="collapseText" class="accordion-collapse collapse" data-bs-parent="#textPreviewAccordion">
+            <div class="accordion-body bg-dark text-light font-monospace small p-3 rounded-bottom">
+              <pre class="mb-0" style="white-space: pre-wrap; font-size: 0.8rem;">{{ analysis_result.extracted_text_preview or analysis_result.raw_text_snippet }}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <!-- Empty State Placeholder -->
+      <div class="card border-0 shadow-sm p-5 text-center h-100 d-flex flex-column align-items-center justify-content-center">
+        <div class="mb-3" style="width:80px;height:80px;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:50%;display:flex;align-items:center;justify-content:center">
+          <i class="fas fa-file-pdf fa-2x text-success"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-2">Upload a PDF or Enter Lab Values</h5>
+        <p class="text-muted small mb-4">Upload your PDF lab report using the green upload box above, or select a test panel on the left to enter biomarker values manually.</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center text-muted small">
+          <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i>Normal</span>
+          <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill"><i class="fas fa-exclamation-triangle me-1"></i>Borderline</span>
+          <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill"><i class="fas fa-times-circle me-1"></i>Abnormal</span>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- Saved Analysis History -->
+  {% if saved_analyses %}
+  <div class="mt-5">
+    <h4 class="fw-bold mb-3"><i class="fas fa-history text-success me-2"></i>Past Lab Analysis Reports</h4>
+    <div class="row g-3">
+      {% for analysis in saved_analyses %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="badge bg-success-subtle text-success fw-bold rounded-pill px-3">{{ analysis.panel_type }}</span>
+              <small class="text-muted">{{ analysis.created_at.strftime('%b %d, %Y') }}</small>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge {% if analysis.abnormal_count == 0 %}bg-success{% elif analysis.abnormal_count <= 2 %}bg-warning text-dark{% else %}bg-danger{% endif %} px-2 py-1">
+                {{ analysis.abnormal_count }} Abnormal
+              </span>
+              <small class="text-dark fw-semibold">{{ analysis.summary_status }}</small>
+            </div>
+            {% if analysis.analysis_data and analysis.analysis_data.results %}
+            <div class="small text-muted mb-2">
+              {% for r in analysis.analysis_data.results[:3] %}
+              <span class="me-2"><span class="badge {{ r.badge_class }} fs-8 px-1">{{ r.biomarker }}</span></span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <form action="{{ url_for('ai.delete_lab_analysis', analysis_id=analysis.id) }}" method="POST" class="d-inline"
+                  onsubmit="return confirmAction(event, 'Remove this lab analysis?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

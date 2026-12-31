@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% block title %}AI Personalized Health Tips - Smart Healthcare{% endblock %}
+
+{% block content %}
+<section class="page-hero hero-tips pattern-ecg mb-4">
+  <div class="container text-center">
+    <span class="badge badge-soft-primary bg-white text-success mb-3 py-2 px-3 fs-6 d-inline-flex align-items-center">
+      <i class="fas fa-heart-pulse me-2"></i>Wellness & Health Advisor
+    </span>
+    <h1 class="fw-bold mb-3">AI Personalized Health Tips & Plans</h1>
+    <p class="mx-auto lead text-white-50" style="max-width: 650px;">Tailored dietary, exercise, and lifestyle guidance powered by intelligent health analysis.</p>
+  </div>
+</section>
+
+<div class="container py-4">
+  <!-- Top Header Banner -->
+  <div class="sc-card p-4 p-md-5 mb-4 text-white rounded-3 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #032830 100%);">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-2">
+          <span class="badge bg-warning text-dark me-2 px-3 py-2 rounded-pill fw-bold"><i class="fas fa-sparkles me-1"></i> AI Powered</span>
+          <span class="badge bg-light text-dark px-3 py-2 rounded-pill fw-semibold"><i class="fas fa-heartbeat text-danger me-1"></i> Wellness Advisor</span>
+        </div>
+        <h2 class="fw-bold text-white mb-2">AI Personalized Health Tips & Wellness Plan</h2>
+        <p class="mb-0 text-white-50 fs-6">
+          Tailored daily recommendations, dietary guidance, and exercise plans customized to your health metrics, medical history, and personal wellness goals.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        {% if patient %}
+        <div class="bg-white bg-opacity-10 p-3 rounded-3 text-start border border-light border-opacity-25">
+          <div class="small text-white-50 fw-semibold mb-1">HEALTH PROFILE METRICS</div>
+          <div class="d-flex flex-wrap gap-2 text-white small">
+            <span><i class="fas fa-tint text-danger me-1"></i><strong>Blood Group:</strong> {{ patient.blood_group or 'N/A' }}</span>
+            <span><i class="fas fa-venus-mars me-1"></i><strong>Gender:</strong> {{ patient.gender or 'N/A' }}</span>
+            <span><i class="fas fa-allergies text-warning me-1"></i><strong>Allergies:</strong> {{ patient.allergies or 'None' }}</span>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Goal Category Filter Nav -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="fw-bold text-dark me-2"><i class="fas fa-bullseye text-primary me-2"></i>Select Target Goal:</div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('ai.health_tips', goal='General Wellness') }}" class="btn btn-sm {% if goal == 'General Wellness' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-shield-alt me-1"></i> General Wellness
+          </a>
+          <a href="{{ url_for('ai.health_tips', goal='Heart Health') }}" class="btn btn-sm {% if goal == 'Heart Health' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-heart text-danger me-1"></i> Heart Health
+          </a>
+          <a href="{{ url_for('ai.health_tips', goal='Diabetes Care') }}" class="btn btn-sm {% if goal == 'Diabetes Care' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-cube text-warning me-1"></i> Diabetes Care
+          </a>
+          <a href="{{ url_for('ai.health_tips', goal='Weight Management') }}" class="btn btn-sm {% if goal == 'Weight Management' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-weight me-1"></i> Weight Management
+          </a>
+          <a href="{{ url_for('ai.health_tips', goal='Stress Management') }}" class="btn btn-sm {% if goal == 'Stress Management' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-spa text-success me-1"></i> Stress Relief
+          </a>
+          <a href="{{ url_for('ai.health_tips', goal='Immunity') }}" class="btn btn-sm {% if goal == 'Immunity' %}btn-primary fw-bold{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+            <i class="fas fa-apple-alt text-info me-1"></i> Immunity Boost
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Generated Daily Recommendations -->
+    <div class="col-lg-7">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h4 class="fw-bold mb-0 text-dark"><i class="fas fa-robot text-primary me-2"></i>Daily AI Recommendations</h4>
+        {% if current_user.role == 'Patient' %}
+        <form action="{{ url_for('ai.generate_health_tip') }}" method="POST">
+          <input type="hidden" name="goal_category" value="{{ goal }}">
+          <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+            <i class="fas fa-plus-circle me-1"></i> Save Recommended Tip
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if generated_tips %}
+        {% for tip in generated_tips %}
+        <div class="card border-0 shadow-sm mb-4 position-relative hover-shadow transition">
+          <div class="card-header bg-white py-3 border-0 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <span class="badge bg-primary-subtle text-primary fw-bold me-2 px-3 py-2 rounded-pill fs-7">
+                <i class="fas fa-tag me-1"></i> {{ tip.goal_category }}
+              </span>
+              <span class="badge {% if tip.difficulty == 'Easy' %}bg-success-subtle text-success{% elif tip.difficulty == 'Moderate' %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %} fw-semibold px-2 py-1 rounded">
+                {{ tip.difficulty }}
+              </span>
+            </div>
+            <span class="text-muted small"><i class="far fa-clock me-1"></i> Daily Focus</span>
+          </div>
+
+          <div class="card-body pt-1">
+            <h5 class="fw-bold text-dark mb-2">{{ tip.title }}</h5>
+            <p class="text-secondary small mb-3 lead-sm">{{ tip.content }}</p>
+
+            {% if tip.actionable_steps %}
+            <div class="bg-light p-3 rounded-3 mb-3 border">
+              <h6 class="fw-bold text-uppercase text-muted fs-8 tracking-wider mb-2">
+                <i class="fas fa-tasks text-primary me-1"></i> Actionable Daily Checklist:
+              </h6>
+              <div class="d-flex flex-column gap-2">
+                {% for step in tip.actionable_steps %}
+                <div class="form-check">
+                  <input class="form-check-input step-checkbox" type="checkbox" id="gen_step_{{ loop.index0 }}">
+                  <label class="form-check-label text-dark small" for="gen_step_{{ loop.index0 }}">
+                    {{ step }}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-info shadow-sm">
+          <i class="fas fa-info-circle me-2"></i> Select a goal category above to generate fresh AI recommendations.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Saved Profile Tips & History -->
+    <div class="col-lg-5">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h4 class="fw-bold mb-0 text-dark"><i class="fas fa-bookmark text-warning me-2"></i>My Saved Wellness Plan</h4>
+        <span class="badge bg-secondary rounded-pill">{{ saved_tips|length }} Saved</span>
+      </div>
+
+      {% if saved_tips %}
+        <div class="d-flex flex-column gap-3">
+          {% for tip in saved_tips %}
+          <div class="card border-0 shadow-sm border-start border-4 {% if tip.is_bookmarked %}border-warning{% else %}border-primary{% endif %}">
+            <div class="card-body p-3">
+              <div class="d-flex align-items-start justify-content-between mb-2">
+                <div>
+                  <span class="badge bg-light text-dark border me-1 small">{{ tip.goal_category }}</span>
+                  <span class="text-muted fs-8">{{ tip.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                  <!-- Bookmark Button -->
+                  <form action="{{ url_for('ai.bookmark_tip', tip_id=tip.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-link p-0 text-warning" title="Toggle Bookmark">
+                      <i class="{% if tip.is_bookmarked %}fas{% else %}far{% endif %} fa-star fa-lg"></i>
+                    </button>
+                  </form>
+                  <!-- Delete Button -->
+                  <form action="{{ url_for('ai.delete_tip', tip_id=tip.id) }}" 
+                        method="POST" class="d-inline" onsubmit="return confirmAction(event, 'Remove this saved tip?');">
+                    <button type="submit" class="btn btn-sm btn-link p-0 text-danger ms-2" title="Remove Tip">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-dark mb-1">{{ tip.title }}</h6>
+              <p class="text-muted small mb-2">{{ tip.content }}</p>
+
+              {% if tip.steps_list %}
+              <div class="bg-light p-2 rounded border">
+                <div class="small fw-semibold text-muted mb-1"><i class="fas fa-check-square text-success me-1"></i>Checklist:</div>
+                {% for step in tip.steps_list %}
+                <div class="form-check">
+                  <input class="form-check-input step-checkbox" type="checkbox" id="saved_step_{{ tip.id }}_{{ loop.index0 }}">
+                  <label class="form-check-label text-dark small" for="saved_step_{{ tip.id }}_{{ loop.index0 }}">
+                    {{ step }}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card border-0 shadow-sm p-4 text-center">
+          <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+          <h6 class="fw-bold text-dark">No Saved Tips Yet</h6>
+          <p class="text-muted small mb-3">Click <strong>"Save Recommended Tip"</strong> to keep track of your daily wellness checklist and personalized recommendations.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const checkboxes = document.querySelectorAll('.step-checkbox');
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', function() {
+      const label = this.nextElementSibling;
+      if (this.checked) {
+        label.style.textDecoration = 'line-through';
+        label.style.opacity = '0.6';
+      } else {
+        label.style.textDecoration = 'none';
+        label.style.opacity = '1';
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

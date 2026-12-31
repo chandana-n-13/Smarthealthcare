@@ -1,0 +1,44 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files and dumps
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+
+# Keep only explicitly reviewed schema if needed
+# !database_schema.sql
+
+# User uploads and generated reports
+uploads/
+reports/
+
+# Temporary files
+scratch/
+*.log
+*.tmp
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local database seeding script (contains demo passwords)
+seed.py

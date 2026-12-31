@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Our Doctors & Specialists - AuraNova Health{% endblock %}
+{% block content %}
+<section class="page-hero hero-doctors pattern-ecg">
+  <div class="container text-center">
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+      <span class="badge bg-white text-danger py-2 px-3 fs-6 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center">
+        <i class="fas fa-user-doctor me-2"></i>Medical Directory
+      </span>
+      <span class="badge bg-danger bg-opacity-20 text-white border border-danger border-opacity-30 py-2 px-3 fs-6 rounded-pill fw-bold d-inline-flex align-items-center">
+        <i class="fas fa-award me-2"></i>Board Certified Specialists
+      </span>
+    </div>
+    <h1 class="fw-bold mb-3" style="text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Certified Doctors & Specialists</h1>
+    <p class="mx-auto lead text-white-50" style="max-width: 650px;">Consult directly with board-certified healthcare professionals anytime online.</p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div style="max-width: 320px;" class="flex-grow-1">
+      <select class="form-select rounded-pill shadow-sm" onchange="location = this.value;">
+        <option value="{{ url_for('main.doctors') }}">All Departments ({{ doctors|length }} Doctors)</option>
+        {% for d in departments %}
+          <option value="{{ url_for('main.doctors', department_id=d.id) }}" {% if selected_dept == d.id %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.role == 'Admin' %}
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+          <i class="fas fa-user-plus me-1"></i>Add Doctor (Admin)
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    {% for doc in doctors %}
+    <div class="col-md-6 col-lg-3">
+      <div class="sc-card p-4 text-center h-100 shadow-sm transition-card d-flex flex-column justify-content-between">
+        <div>
+          <div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-circle p-3" style="background: rgba(13, 148, 136, 0.1); width: 80px; height: 80px;">
+            <i class="fas fa-user-md fa-3x text-teal"></i>
+          </div>
+          <h5 class="fw-bold mb-1 text-dynamic-head">Dr. {{ doc.user.name }}</h5>
+          <p class="text-teal small mb-1 fw-bold">{{ doc.specialization }}</p>
+          <p class="text-dynamic-sub small mb-2">{{ doc.qualification }} • {{ doc.experience_years }} Years Exp.</p>
+          <div class="badge bg-warning text-dark mb-3 px-3 py-1.5 rounded-pill fw-bold"><i class="fas fa-star me-1"></i> {{ doc.rating }} / 5.0</div>
+          <p class="small text-dynamic-sub mb-3"><i class="fas fa-clock me-1 text-teal"></i> {{ doc.availability_schedule }}</p>
+        </div>
+        
+        <div>
+          {% if current_user.is_authenticated and current_user.role == 'Patient' %}
+            <a href="{{ url_for('appointment.book', doctor_id=doc.id) }}" class="btn btn-primary-sc btn-sm w-100 rounded-pill"><i class="fas fa-calendar-check me-1"></i>Book Appointment</a>
+          {% elif current_user.is_authenticated and current_user.role == 'Admin' %}
+            <div class="badge bg-success bg-opacity-15 text-success fw-bold p-2 w-100 rounded-pill"><i class="fas fa-check-circle me-1"></i>Approved Specialist</div>
+          {% else %}
+            <a href="{{ url_for('appointment.book', doctor_id=doc.id) }}" class="btn btn-primary-sc btn-sm w-100 rounded-pill"><i class="fas fa-calendar-check me-1"></i>Book Appointment</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+      <i class="fas fa-user-doctor fa-3x text-secondary mb-3 opacity-40"></i>
+      <h5 class="text-dynamic-head fw-bold">No Specialists Found</h5>
+      <p class="text-dynamic-sub">No approved doctors available in this department yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

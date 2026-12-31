@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Ticket &amp; QR Pass - AuraNova{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-ticket">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-6 col-xl-5">
+        <div class="ticket-pass-card p-4 p-md-5 text-center overflow-hidden">
+          
+          <!-- Header Banner -->
+          <div class="p-3 rounded-4 mb-4 text-white shadow-sm" style="background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);">
+            <span class="badge bg-white text-primary px-3 py-1 rounded-pill small fw-bold mb-1">AuraNova Healthcare</span>
+            <h4 class="fw-bold mb-0 text-white"><i class="fas fa-qrcode me-2"></i>OFFICIAL APPOINTMENT PASS</h4>
+          </div>
+
+          <!-- QR Code Badge Container -->
+          <div class="qr-code-box mb-3 p-3 d-inline-block">
+            {% if appointment.qr_code_path %}
+              <img src="{{ url_for('patient.download_file', filename='qrcodes/' ~ appointment.qr_code_path) }}" alt="QR Code Pass" class="qr-code-img img-fluid rounded" style="max-width: 210px;">
+            {% else %}
+              <i class="fas fa-qrcode fa-5x text-muted"></i>
+            {% endif %}
+          </div>
+
+          <h5 class="fw-extrabold mb-1" style="color: #0284c7 !important;">Pass ID: #SC-{{ "%06d"|format(appointment.id) }}</h5>
+          <p class="small mb-4 text-dynamic-sub fw-medium">Present this official QR pass at hospital reception or for online consultation</p>
+
+          <!-- Appointment Details Container -->
+          <div class="ticket-details-box p-3.5 p-md-4 mb-4 text-start">
+            <div class="ticket-row d-flex justify-content-between align-items-center py-2.5 border-bottom">
+              <span class="ticket-label"><i class="fas fa-user me-2 text-info"></i>Patient Name:</span>
+              <span class="ticket-value fw-bold text-dynamic-head">{{ appointment.patient.user.name }}</span>
+            </div>
+            
+            <div class="ticket-row d-flex justify-content-between align-items-center py-2.5 border-bottom">
+              <span class="ticket-label"><i class="fas fa-user-doctor me-2 text-teal"></i>Assigned Doctor:</span>
+              <span class="ticket-value fw-bold" style="color: #0284c7 !important;">Dr. {{ appointment.doctor.user.name }}</span>
+            </div>
+            
+            <div class="ticket-row d-flex justify-content-between align-items-center py-2.5 border-bottom">
+              <span class="ticket-label"><i class="fas fa-stethoscope me-2 text-warning"></i>Specialization:</span>
+              <span class="ticket-value text-dynamic-head">{{ appointment.doctor.specialization }}</span>
+            </div>
+            
+            <div class="ticket-row d-flex justify-content-between align-items-center py-2.5 border-bottom">
+              <span class="ticket-label"><i class="fas fa-calendar-check me-2 text-success"></i>Date &amp; Time:</span>
+              <span class="ticket-value fw-bold text-success">{{ appointment.appointment_date }} <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-40 px-2 py-0.5 rounded-pill fw-bold ms-1" style="color: #d97706 !important;">{{ appointment.time_slot }}</span></span>
+            </div>
+            
+            <div class="ticket-row d-flex justify-content-between align-items-center py-2.5 {% if appointment.prescription and appointment.status != 'Cancelled' %}border-bottom{% endif %}">
+              <span class="ticket-label"><i class="fas fa-shield-heart me-2" style="color: #818cf8 !important;"></i>Pass Status:</span>
+              <span class="ticket-value">
+                {% if appointment.status == 'Cancelled' %}
+                  <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    <i class="fas fa-ban me-1"></i>Cancelled
+                  </span>
+                {% elif appointment.status == 'Approved' %}
+                  <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                    <i class="fas fa-check-circle me-1"></i>Approved
+                  </span>
+                {% elif appointment.status == 'Completed' %}
+                  <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%);">
+                    <i class="fas fa-circle-check me-1"></i>Completed
+                  </span>
+                {% else %}
+                  <span class="badge rounded-pill px-3 py-1.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+                    <i class="fas fa-clock me-1"></i>Scheduled
+                  </span>
+                {% endif %}
+              </span>
+            </div>
+
+            {% if appointment.prescription and appointment.status != 'Cancelled' %}
+            <div class="ticket-row d-flex justify-content-between align-items-center pt-2.5">
+              <span class="ticket-label"><i class="fas fa-file-prescription me-2 text-teal"></i>Prescription:</span>
+              <span class="ticket-value">
+                <span class="badge rounded-pill px-3 py-1 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                  <i class="fas fa-file-medical me-1"></i>Prescription Slip Issued
+                </span>
+              </span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- If Cancelled: Show Notice & Suppress Prescribing Actions -->
+          {% if appointment.status == 'Cancelled' %}
+            <div class="p-3.5 rounded-4 text-center mb-3" style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.28);">
+              <span class="fw-bold text-danger d-block mb-1 fs-6"><i class="fas fa-ban me-1"></i>Appointment Cancelled</span>
+              <small class="text-dynamic-sub fw-medium">This consultation has been cancelled. Telemedicine sessions and doctor prescriptions are disabled for this pass.</small>
+            </div>
+          {% endif %}
+
+          <!-- Action Buttons -->
+          <div class="d-flex flex-column gap-2">
+            {% if appointment.status != 'Cancelled' %}
+              {% if current_user.role == 'Patient' %}
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('telemedicine.consultation', appointment_id=appointment.id) }}" class="btn flex-fill py-3 fw-bold rounded-pill shadow-sm text-white" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: none; font-size: 0.95rem;">
+                    <i class="fab fa-youtube me-2"></i>Watch Consultation Video
+                  </a>
+                  {% if appointment.prescription %}
+                    <a href="{{ url_for('patient.view_prescription', prescription_id=appointment.prescription.id) }}" class="btn btn-success py-3 px-3 fw-bold rounded-pill shadow-sm text-white" title="View Prescription Slip">
+                      <i class="fas fa-file-prescription me-1"></i>Rx Slip
+                    </a>
+                  {% endif %}
+                </div>
+              {% elif current_user.role == 'Doctor' %}
+                <div class="d-flex gap-2">
+                  {% if appointment.prescription %}
+                    <a href="{{ url_for('doctor.write_prescription', appointment_id=appointment.id) }}" class="btn flex-fill py-3 fw-bold rounded-pill shadow-sm text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; font-size: 0.95rem;">
+                      <i class="fas fa-file-pen me-2"></i>Edit Prescribed PDF
+                    </a>
+                    {% if appointment.prescription.pdf_path %}
+                      <a href="{{ url_for('patient.download_file', filename=appointment.prescription.pdf_path) }}" class="btn btn-outline-success py-3 px-3 fw-bold rounded-pill shadow-sm" title="Download Current PDF" target="_blank">
+                        <i class="fas fa-file-pdf me-1"></i>PDF
+                      </a>
+                    {% endif %}
+                  {% else %}
+                    <a href="{{ url_for('doctor.write_prescription', appointment_id=appointment.id) }}" class="btn flex-fill py-3 fw-bold rounded-pill shadow-sm text-white" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none; font-size: 0.95rem;">
+                      <i class="fas fa-file-prescription me-2"></i>Write Prescription (PDF)
+                    </a>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endif %}
+            
+            <div class="d-flex gap-2">
+              <button onclick="window.print()" class="btn btn-outline-primary flex-fill py-2.5 rounded-pill fw-bold" title="Print Pass">
+                <i class="fas fa-print me-1"></i>Print Pass
+              </button>
+              <a href="{% if current_user.role == 'Doctor' %}{{ url_for('doctor.dashboard') }}{% else %}{{ url_for('appointment.list_appointments') }}{% endif %}" class="btn btn-outline-secondary flex-fill py-2.5 rounded-pill fw-semibold">
+                <i class="fas fa-arrow-left me-1"></i>Back
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

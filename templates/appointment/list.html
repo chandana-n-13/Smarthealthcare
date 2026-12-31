@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Appointments History — AuraNova Health{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-appointments">
+  <div class="container py-3">
+    
+    <!-- Top Header Banner -->
+    <div class="sc-glass-card p-4 mb-4 border-0 shadow-lg d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-teal bg-opacity-20 text-info px-3 py-1.5 rounded-pill fw-bold mb-2">
+          <i class="fas fa-calendar-check me-1"></i>Consultation Records
+        </span>
+        <h2 class="fw-bold text-dynamic-head mb-1">Appointments &amp; Telemedicine History</h2>
+        <p class="text-dynamic-sub small mb-0">Complete record of scheduled consultations, digital QR passes, and medical EHR reports</p>
+      </div>
+      {% if current_user.role == 'Patient' %}
+        <a href="{{ url_for('appointment.book') }}" class="btn btn-primary-sc rounded-pill px-4 shadow-sm">
+          <i class="fas fa-plus me-1"></i>Book New Appointment
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg">
+      {% if appointments %}
+        <div class="table-responsive">
+          <table class="table table-dynamic table-hover align-middle mb-0" style="border-radius: 16px; overflow: hidden;">
+            <thead>
+              <tr>
+                <th class="py-3 px-3">Pass ID</th>
+                <th class="py-3 px-3">{% if current_user.role == 'Patient' %}Doctor{% else %}Patient{% endif %}</th>
+                <th class="py-3 px-3">Date &amp; Time</th>
+                <th class="py-3 px-3">Reason / Symptoms</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3" style="min-width: 260px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+              <tr>
+                <td class="px-3 py-3 fw-bold text-row-pass">#SC-{{ appt.id }}</td>
+                <td class="px-3 py-3">
+                  {% if current_user.role == 'Patient' %}
+                    <strong class="text-dynamic-head fs-6">Dr. {{ appt.doctor.user.name }}</strong>
+                    <br/><small class="text-teal fw-semibold">{{ appt.doctor.specialization }}</small>
+                  {% else %}
+                    <strong class="text-dynamic-head fs-6">{{ appt.patient.user.name }}</strong>
+                    <br/><small class="text-dynamic-sub">Blood Group: {{ appt.patient.blood_group or 'N/A' }}</small>
+                  {% endif %}
+                </td>
+                <td class="px-3 py-3">
+                  <strong class="text-dynamic-head">{{ appt.appointment_date }}</strong>
+                  <br/><small class="text-warning fw-bold"><i class="fas fa-clock me-1"></i>{{ appt.time_slot }}</small>
+                </td>
+                <td class="px-3 py-3 text-row-reason small" style="max-width: 200px;">{{ appt.reason }}</td>
+                <td class="px-3 py-3">
+                  <span class="badge px-3 py-1.5 rounded-pill {% if appt.status == 'Approved' %}bg-success{% elif appt.status == 'Completed' %}bg-secondary{% elif appt.status == 'Cancelled' %}bg-danger{% else %}bg-primary{% endif %}">
+                    {{ appt.status }}
+                  </span>
+                </td>
+                <td class="px-3 py-3">
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <!-- Ticket / QR Pass Button -->
+                    <a href="{{ url_for('appointment.ticket', appointment_id=appt.id) }}" class="btn btn-sm btn-outline-info rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm" title="View QR Ticket Pass">
+                      <i class="fas fa-qrcode"></i><span>Ticket</span>
+                    </a>
+                    
+                    {% if current_user.role == 'Patient' %}
+                      <!-- Watch Telemedicine Video (Patients Only if not cancelled) -->
+                      {% if appt.status != 'Cancelled' %}
+                        <a href="{{ url_for('telemedicine.consultation', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: none;" title="Watch Video Consultation">
+                          <i class="fab fa-youtube"></i><span>Watch</span>
+                        </a>
+                      {% endif %}
+
+                      <!-- Direct Prescription Slip & PDF Button -->
+                      {% if appt.prescription %}
+                        <a href="{{ url_for('patient.view_prescription', prescription_id=appt.prescription.id) }}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none;" title="View Doctor Prescription">
+                          <i class="fas fa-file-prescription"></i><span>Rx Slip</span>
+                        </a>
+                        {% if appt.prescription.pdf_path %}
+                          <a href="{{ url_for('patient.download_file', filename=appt.prescription.pdf_path) }}" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-1.5 fw-bold shadow-sm" title="Download PDF" target="_blank" download>
+                            <i class="fas fa-file-pdf"></i>
+                          </a>
+                        {% endif %}
+                      {% endif %}
+
+                      <!-- Rate Doctor Button for Patients -->
+                      <a href="{{ url_for('feedback.give_feedback', doctor_id=appt.doctor_id) }}" class="btn btn-sm text-dark rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff !important; border: none;" title="Rate Doctor &amp; Experience">
+                        <i class="fas fa-star text-white"></i><span style="color: #ffffff !important;">Rate Doctor</span>
+                      </a>
+                    {% elif current_user.role == 'Doctor' %}
+                      {% if appt.status == 'Cancelled' %}
+                        {% if appt.prescription %}
+                          <a href="{{ url_for('doctor.write_prescription', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none;" title="Edit Prescribed PDF Record">
+                            <i class="fas fa-file-pen"></i><span>Edit Prescribed PDF</span>
+                          </a>
+                        {% else %}
+                          <span class="badge bg-secondary bg-opacity-20 text-muted px-2.5 py-1.5 rounded-pill"><i class="fas fa-ban me-1"></i>Cancelled</span>
+                        {% endif %}
+                      {% else %}
+                        <!-- Prescribe / Edit PDF (Doctors Only) -->
+                        {% if appt.prescription %}
+                          <a href="{{ url_for('doctor.write_prescription', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none;" title="Edit Prescribed PDF Record">
+                            <i class="fas fa-file-pen"></i><span>Edit Prescribed PDF</span>
+                          </a>
+                        {% else %}
+                          <a href="{{ url_for('doctor.write_prescription', appointment_id=appt.id) }}" class="btn btn-sm text-white rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none;" title="Write Digital Prescription">
+                            <i class="fas fa-file-prescription"></i><span>Prescribe PDF</span>
+                          </a>
+                        {% endif %}
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-dynamic-sub">
+          <i class="fas fa-calendar-xmark fa-3x text-secondary mb-3 opacity-50"></i>
+          <h5 class="text-dynamic-head">No Appointments Found</h5>
+          <p class="mb-3 small">No consultation history found in the records.</p>
+          {% if current_user.role == 'Patient' %}
+            <a href="{{ url_for('appointment.book') }}" class="btn btn-primary-sc rounded-pill px-4"><i class="fas fa-calendar-plus me-1"></i>Book Consultation Now</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

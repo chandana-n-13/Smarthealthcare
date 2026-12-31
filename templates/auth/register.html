@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - AuraNova Health{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════════════════
+   REGISTER PAGE — ANIMATED FLOATING EXPERIENCE
+   ═══════════════════════════════════════════════════ */
+
+.register-page-container {
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  position: relative;
+  background: url("{{ url_for('static', filename='images/login_bg.jpg') }}") center center / cover no-repeat;
+  overflow: hidden;
+}
+
+/* Ambient glow pulses */
+.reg-aura-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+  animation: regPulseAura 8s ease-in-out infinite alternate;
+}
+.reg-aura-1 {
+  width: 420px;
+  height: 420px;
+  top: -40px;
+  right: -40px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.35) 0%, transparent 70%);
+}
+.reg-aura-2 {
+  width: 480px;
+  height: 480px;
+  bottom: -60px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.3) 0%, transparent 70%);
+  animation-delay: -4s;
+}
+
+@keyframes regPulseAura {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.35; }
+  50% { transform: scale(1.15) translate(-15px, 15px); opacity: 0.55; }
+  100% { transform: scale(1) translate(0, 0); opacity: 0.35; }
+}
+
+.register-page-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.dark-mode .register-page-container::after {
+  background: rgba(8, 14, 26, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+/* Floating Card Animation */
+.register-card-modern {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  border-radius: 24px;
+  padding: 42px 40px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  animation: floatInRegisterCard 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes floatInRegisterCard {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.register-card-modern:hover {
+  transform: translateY(-3px);
+}
+
+body:not(.dark-mode) .register-card-modern {
+  background: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), 0 0 24px rgba(13, 148, 136, 0.1) !important;
+}
+
+body:not(.dark-mode) .register-card-modern:hover {
+  box-shadow: 0 28px 65px rgba(15, 23, 42, 0.12), 0 0 30px rgba(13, 148, 136, 0.16) !important;
+}
+
+body.dark-mode .register-card-modern {
+  background: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 25px rgba(45, 212, 191, 0.12) !important;
+}
+
+/* Card Header */
+.reg-logo-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #091122;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.3s ease;
+}
+
+.reg-logo-box:hover {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.reg-logo-box img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.reg-title {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 1.65rem !important;
+  letter-spacing: -0.02em !important;
+  margin-bottom: 4px !important;
+}
+
+body:not(.dark-mode) .reg-title { color: #0f172a !important; }
+body.dark-mode .reg-title       { color: #ffffff !important; }
+
+.reg-sub {
+  font-size: 0.86rem !important;
+  color: #64748b !important;
+  margin-bottom: 24px !important;
+}
+
+body.dark-mode .reg-sub { color: #94a3b8 !important; }
+
+/* Labels & Form Elements */
+.reg-label {
+  display: block !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  margin-bottom: 6px !important;
+}
+
+body:not(.dark-mode) .reg-label { color: #1e293b !important; }
+body.dark-mode       .reg-label { color: #cbd5e1 !important; }
+
+.reg-input, .reg-select {
+  height: 48px !important;
+  border-radius: 12px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  outline: none !important;
+  transition: all 0.25s ease !important;
+}
+
+body:not(.dark-mode) .reg-input,
+body:not(.dark-mode) .reg-select {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+body:not(.dark-mode) .reg-input::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400 !important;
+}
+
+body:not(.dark-mode) .reg-input:focus,
+body:not(.dark-mode) .reg-select:focus {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.18), 0 4px 12px rgba(13, 148, 136, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+body.dark-mode .reg-input,
+body.dark-mode .reg-select {
+  background: #1e293b !important;
+  border: 1.5px solid #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-mode .reg-input::placeholder {
+  color: #64748b !important;
+}
+
+body.dark-mode .reg-input:focus,
+body.dark-mode .reg-select:focus {
+  border-color: #2dd4bf !important;
+  box-shadow: 0 0 0 3.5px rgba(45, 212, 191, 0.25), 0 4px 16px rgba(45, 212, 191, 0.15) !important;
+}
+
+/* Eye Toggle with Rotation Animation */
+.pw-toggle-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 0.95rem;
+  padding: 6px;
+  color: #0d9488 !important;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.pw-toggle-btn:hover {
+  color: #0f766e !important;
+  transform: translateY(-50%) scale(1.2);
+}
+
+.pw-toggle-btn.spin i {
+  animation: eyeSpin 0.35s ease;
+}
+
+@keyframes eyeSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.25); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+body.dark-mode .pw-toggle-btn { color: #2dd4bf !important; }
+
+/* Doctor Fields Dynamic Expand Animation */
+#doctorFields {
+  animation: unfoldDoctor 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes unfoldDoctor {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Shimmer Submit Button */
+.btn-reg-submit {
+  height: 50px !important;
+  background: linear-gradient(90deg, #0d9488 0%, #0284c7 100%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.98rem !important;
+  letter-spacing: 0.01em !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.35) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-reg-submit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-20deg);
+  animation: btnShimmer 3.5s infinite ease-in-out;
+}
+
+.btn-reg-submit:hover {
+  background: linear-gradient(90deg, #0f766e 0%, #0369a1 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 28px rgba(13, 148, 136, 0.5) !important;
+}
+
+.btn-reg-submit:active {
+  transform: translateY(0) !important;
+}
+
+/* Footer Link */
+.reg-footer-text {
+  text-align: center;
+  font-size: 0.85rem !important;
+  color: #64748b !important;
+  margin-top: 18px !important;
+  margin-bottom: 0 !important;
+}
+
+.reg-footer-text a {
+  color: #0284c7 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+.reg-footer-text a:hover {
+  color: #0369a1 !important;
+  text-decoration: underline !important;
+  transform: translateY(-1px);
+}
+
+body.dark-mode .reg-footer-text { color: #94a3b8 !important; }
+body.dark-mode .reg-footer-text a { color: #38bdf8 !important; }
+
+/* Hide global footer on register page */
+footer {
+  display: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-page-container">
+  <!-- Dynamic Ambient Glows -->
+  <div class="reg-aura-glow reg-aura-1"></div>
+  <div class="reg-aura-glow reg-aura-2"></div>
+
+  <div class="register-card-modern">
+    <div class="text-center">
+      <div class="reg-logo-box">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="AuraNova">
+      </div>
+      <h2 class="reg-title">Create AuraNova Account</h2>
+      <p class="reg-sub">Join as a Patient or Doctor to access AI Telemedicine features</p>
+    </div>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <!-- Full Name -->
+        <div class="col-md-6">
+          <label class="reg-label" for="{{ form.name.id }}">Full Name</label>
+          {{ form.name(class="form-control reg-input", placeholder="Enter your full name", required=true) }}
+          {% if form.name.errors %}
+            {% for error in form.name.errors %}
+              <div class="text-danger small mt-1"><i class="fas fa-circle-xmark me-1"></i>{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Email -->
+        <div class="col-md-6">
+          <label class="reg-label" for="{{ form.email.id }}">Email Address</label>
+          {{ form.email(class="form-control reg-input", type="email", placeholder="Enter your email address", pattern="[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}$", title="Must be a valid email (e.g. name@domain.com)", required=true) }}
+          {% if form.email.errors %}
+            {% for error in form.email.errors %}
+              <div class="text-danger small mt-1"><i class="fas fa-circle-xmark me-1"></i>{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Role Selector -->
+        <div class="col-md-6">
+          <label class="reg-label" for="roleSelect">Account Type</label>
+          {{ form.role(class="form-select reg-select", id="roleSelect") }}
+        </div>
+
+        <!-- Password -->
+        <div class="col-md-6">
+          <label class="reg-label" for="regPasswordInput">Password</label>
+          <div class="position-relative">
+            {{ form.password(class="form-control reg-input pe-5", placeholder="Create a password", id="regPasswordInput", autocomplete="new-password", required=true) }}
+            <button type="button" class="pw-toggle-btn" id="pwBtn1" onclick="toggleRegPassword('regPasswordInput', 'regPwToggleIcon', 'pwBtn1')" title="Show/hide password">
+              <i class="fas fa-eye" id="regPwToggleIcon"></i>
+            </button>
+          </div>
+          <div class="text-muted small mt-1" style="font-size:0.72rem;">Min 8 chars, uppercase, lowercase, number &amp; symbol.</div>
+          {% if form.password.errors %}
+            {% for error in form.password.errors %}
+              <div class="text-danger small mt-1"><i class="fas fa-circle-xmark me-1"></i>{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="col-md-6">
+          <label class="reg-label" for="regConfirmPasswordInput">Confirm Password</label>
+          <div class="position-relative">
+            {{ form.confirm_password(class="form-control reg-input pe-5", placeholder="Confirm your password", id="regConfirmPasswordInput", autocomplete="new-password", required=true) }}
+            <button type="button" class="pw-toggle-btn" id="pwBtn2" onclick="toggleRegPassword('regConfirmPasswordInput', 'regConfirmPwToggleIcon', 'pwBtn2')" title="Show/hide password">
+              <i class="fas fa-eye" id="regConfirmPwToggleIcon"></i>
+            </button>
+          </div>
+          {% if form.confirm_password.errors %}
+            {% for error in form.confirm_password.errors %}
+              <div class="text-danger small mt-1"><i class="fas fa-circle-xmark me-1"></i>{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Doctor Specific Fields (Animated Unfold) -->
+        <div id="doctorFields" class="col-12 row g-3 mt-0" style="display: none;">
+          <div class="col-md-6">
+            <label class="reg-label" for="{{ form.qualification.id }}">Medical Qualification</label>
+            {{ form.qualification(class="form-control reg-input", placeholder="e.g. MBBS, MD, MS") }}
+          </div>
+          <div class="col-md-6">
+            <label class="reg-label" for="{{ form.specialization.id }}">Specialization</label>
+            {{ form.specialization(class="form-control reg-input", placeholder="e.g. Cardiology, Neurology") }}
+          </div>
+          <div class="col-md-6">
+            <label class="reg-label" for="{{ form.experience_years.id }}">Experience (Years)</label>
+            {{ form.experience_years(class="form-control reg-input", placeholder="e.g. 8", type="number", min="0") }}
+          </div>
+          <div class="col-md-6">
+            <label class="reg-label" for="{{ form.consultation_fee.id }}">Consultation Fee ($)</label>
+            {{ form.consultation_fee(class="form-control reg-input", placeholder="e.g. 100", type="number", step="0.01") }}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <div class="mt-4">
+        <button type="submit" class="btn btn-reg-submit w-100">
+          Create AuraNova Account
+        </button>
+      </div>
+    </form>
+
+    <p class="reg-footer-text">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign In Here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleRegPassword(inputId, iconId, btnId) {
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  const btn = document.getElementById(btnId);
+  if (!input || !icon) return;
+  
+  if (btn) {
+    btn.classList.add('spin');
+    setTimeout(() => btn.classList.remove('spin'), 350);
+  }
+  
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const roleSelect = document.getElementById('roleSelect');
+  const doctorFields = document.getElementById('doctorFields');
+  
+  function toggleDoctorFields() {
+    if (roleSelect && roleSelect.value === 'Doctor') {
+      doctorFields.style.display = 'flex';
+    } else if (doctorFields) {
+      doctorFields.style.display = 'none';
+    }
+  }
+  
+  if (roleSelect) {
+    roleSelect.addEventListener('change', toggleDoctorFields);
+    toggleDoctorFields();
+  }
+});
+</script>
+{% endblock %}

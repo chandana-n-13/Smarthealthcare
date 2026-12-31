@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}{% if prescription %}Edit PDF Prescription - AuraNova{% else %}Write PDF Prescription - AuraNova{% endif %}{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-dashboard">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="sc-glass-card p-4 p-md-5 rounded-4 shadow-lg border-0">
+          
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+              <span class="badge {% if prescription %}bg-warning bg-opacity-20 text-warning{% else %}bg-success bg-opacity-20 text-success{% endif %} px-3 py-1.5 rounded-pill fw-bold mb-2">
+                <i class="fas {% if prescription %}fa-file-pen{% else %}fa-file-prescription{% endif %} me-1"></i>
+                {% if prescription %}Edit Mode — Existing Prescription Found{% else %}New Clinical Prescription{% endif %}
+              </span>
+              <h3 class="fw-bold text-dynamic-head mb-1">
+                {% if prescription %}
+                  <i class="fas fa-file-pen text-warning me-2"></i>Edit Medical Prescription (ReportLab PDF)
+                {% else %}
+                  <i class="fas fa-file-prescription text-primary me-2"></i>Create Medical Prescription (ReportLab PDF)
+                {% endif %}
+              </h3>
+              <p class="text-dynamic-sub small mb-0">
+                Pass ID: <strong class="text-info">#SC-{{ "%06d"|format(appointment.id) }}</strong> | Date: <strong>{{ appointment.appointment_date }}</strong> ({{ appointment.time_slot }})
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary bg-opacity-15 text-primary fs-6 px-3 py-2 rounded-pill">
+                <i class="fas fa-user-circle me-1"></i>Patient: {{ patient.user.name }}
+              </span>
+              {% if prescription and prescription.pdf_path %}
+                <a href="{{ url_for('patient.download_file', filename=prescription.pdf_path) }}" class="btn btn-sm btn-outline-success rounded-pill px-3 py-2 fw-semibold" target="_blank">
+                  <i class="fas fa-file-pdf me-1"></i>Current PDF
+                </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+              {{ form.diagnosis.label(class="form-label fw-bold text-dynamic-head") }}
+              {{ form.diagnosis(class="form-control rounded-3 p-3", rows="3", placeholder="Enter clinical diagnosis, clinical observations, ICD notes...") }}
+            </div>
+
+            <!-- Dynamic Medicines Table -->
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                  <h5 class="fw-bold mb-0 text-dynamic-head"><i class="fas fa-pills text-teal me-2"></i>Prescribed Medications</h5>
+                  <small class="text-dynamic-sub">Add dosage, frequency and instructions for each prescribed medicine</small>
+                </div>
+                <button type="button" id="addMedBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-bold">
+                  <i class="fas fa-plus me-1"></i>Add Medication Row
+                </button>
+              </div>
+              
+              <div class="table-responsive rounded-3 border">
+                <table class="table table-dynamic align-middle mb-0" id="medicinesTable">
+                  <thead>
+                    <tr>
+                      <th class="py-2.5 px-3">Medicine Name</th>
+                      <th class="py-2.5 px-3" style="width: 140px;">Dosage</th>
+                      <th class="py-2.5 px-3" style="width: 130px;">Frequency</th>
+                      <th class="py-2.5 px-3" style="width: 140px;">Duration</th>
+                      <th class="py-2.5 px-3">Instructions</th>
+                      <th class="py-2.5 px-3 text-center" style="width: 60px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if existing_medicines and existing_medicines|length > 0 %}
+                      {% for med in existing_medicines %}
+                      <tr>
+                        <td><input type="text" name="med_name[]" class="form-control form-control-sm" value="{{ med.name }}" placeholder="Medicine Name" required></td>
+                        <td><input type="text" name="med_dosage[]" class="form-control form-control-sm" value="{{ med.dosage }}" placeholder="500mg" required></td>
+                        <td><input type="text" name="med_frequency[]" class="form-control form-control-sm" value="{{ med.frequency }}" placeholder="1-0-1" required></td>
+                        <td><input type="text" name="med_duration[]" class="form-control form-control-sm" value="{{ med.duration }}" placeholder="5 days" required></td>
+                        <td><input type="text" name="med_instructions[]" class="form-control form-control-sm" value="{{ med.instructions or '' }}" placeholder="After meals"></td>
+                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-row-btn rounded-circle" title="Remove row"><i class="fas fa-trash"></i></button></td>
+                      </tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr>
+                        <td><input type="text" name="med_name[]" class="form-control form-control-sm" placeholder="Paracetamol" required></td>
+                        <td><input type="text" name="med_dosage[]" class="form-control form-control-sm" placeholder="500mg" required></td>
+                        <td><input type="text" name="med_frequency[]" class="form-control form-control-sm" placeholder="1-0-1" required></td>
+                        <td><input type="text" name="med_duration[]" class="form-control form-control-sm" placeholder="5 days" required></td>
+                        <td><input type="text" name="med_instructions[]" class="form-control form-control-sm" placeholder="After meals"></td>
+                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-row-btn rounded-circle" title="Remove row"><i class="fas fa-trash"></i></button></td>
+                      </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              {{ form.treatment_advice.label(class="form-label fw-bold text-dynamic-head") }}
+              {{ form.treatment_advice(class="form-control rounded-3 p-3", rows="3", placeholder="Dietary guidance, exercise/rest, follow up in 7 days, warning signs...") }}
+            </div>
+
+            <div class="d-flex gap-3">
+              <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2.5 fw-semibold">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+              </a>
+              {% if prescription %}
+                <button type="submit" class="btn btn-warning flex-grow-1 rounded-pill py-2.5 fw-bold shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: none; color: #ffffff !important;">
+                  <i class="fas fa-save me-2"></i>Update &amp; Re-generate PDF Prescription
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-primary-sc flex-grow-1 rounded-pill py-2.5 fw-bold shadow-sm">
+                  <i class="fas fa-file-pdf me-2"></i>Save &amp; Generate PDF Prescription
+                </button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const addBtn = document.getElementById('addMedBtn');
+  const tableBody = document.querySelector('#medicinesTable tbody');
+
+  addBtn.addEventListener('click', function() {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><input type="text" name="med_name[]" class="form-control form-control-sm" placeholder="Medicine Name" required></td>
+      <td><input type="text" name="med_dosage[]" class="form-control form-control-sm" placeholder="500mg" required></td>
+      <td><input type="text" name="med_frequency[]" class="form-control form-control-sm" placeholder="1-0-1" required></td>
+      <td><input type="text" name="med_duration[]" class="form-control form-control-sm" placeholder="5 days" required></td>
+      <td><input type="text" name="med_instructions[]" class="form-control form-control-sm" placeholder="Instructions"></td>
+      <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-row-btn rounded-circle" title="Remove row"><i class="fas fa-trash"></i></button></td>
+    `;
+    tableBody.appendChild(row);
+  });
+
+  tableBody.addEventListener('click', function(e) {
+    if (e.target.closest('.remove-row-btn')) {
+      if (tableBody.children.length > 1) {
+        e.target.closest('tr').remove();
+      } else {
+        customAlert('Prescription must have at least one medicine.');
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

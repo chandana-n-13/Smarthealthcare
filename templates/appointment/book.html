@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}Book Doctor Appointment - AuraNova{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-page-appointments" style="min-height: 88vh;">
+  <div class="container py-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="sc-glass-card p-4 p-md-5 border-0 shadow-lg">
+          <div class="text-center mb-4">
+            <span class="badge bg-teal bg-opacity-20 text-info px-3 py-2 rounded-pill fw-bold mb-2"><i class="fas fa-calendar-plus me-1"></i>AuraNova Telemedicine</span>
+            <h2 class="fw-bold text-dynamic-head mb-1"><i class="fas fa-calendar-check text-teal me-2"></i>Book Doctor Appointment</h2>
+            <p class="text-dynamic-sub small">Schedule an appointment with our top specialists and instantly receive your official QR pass</p>
+          </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" id="appointmentForm">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+
+            {# --- Department Dropdown --- #}
+            <div class="col-md-6">
+              {{ form.department_id.label(class="form-label fw-semibold text-dynamic-head") }}
+              {{ form.department_id(class="form-select", id="department_select_ajax") }}
+            </div>
+
+            {# --- Doctor Dropdown (AJAX-populated) --- #}
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-dynamic-head" for="doctor_select_ajax">
+                Select Doctor
+                <span id="doctor_loading" class="text-muted small ms-1" style="display:none;">
+                  <i class="fas fa-spinner fa-spin"></i> Loading...
+                </span>
+              </label>
+              <select name="doctor_id" id="doctor_select_ajax" class="form-select" required>
+                {% if doctors %}
+                  <option value="">-- Select Doctor --</option>
+                  {% for doc in doctors %}
+                    <option value="{{ doc.id }}">Dr. {{ doc.user.name }} ({{ doc.specialization }})</option>
+                  {% endfor %}
+                {% else %}
+                  <option value="">-- Select a Department first --</option>
+                {% endif %}
+              </select>
+              <div id="no_doctors_msg" class="form-text text-warning" style="display:none;">
+                <i class="fas fa-exclamation-triangle"></i> No approved doctors available in this department.
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              {{ form.appointment_date.label(class="form-label fw-semibold text-dynamic-head") }}
+              <input type="date" name="appointment_date" class="form-control" id="appointment_date_input" min="{{ today_date }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-dynamic-head" for="time_slot">
+                Time Slot
+                <span id="slot_loading" class="text-muted small ms-1" style="display:none;">
+                  <i class="fas fa-spinner fa-spin"></i> Loading slots...
+                </span>
+              </label>
+              <select name="time_slot" id="time_slot" class="form-select" disabled required>
+                <option value="">-- Please Select Appointment Date First --</option>
+              </select>
+              <div id="doctor_schedule_info" class="form-text text-info small mt-1" style="display:none;"></div>
+            </div>
+            <div class="col-12">
+              {{ form.reason.label(class="form-label fw-semibold text-dynamic-head") }}
+              {{ form.reason(class="form-control", rows="3", placeholder="Describe your symptoms or reason for visit...") }}
+            </div>
+          </div>
+
+          <div class="mt-4">
+            {{ form.submit(class="btn btn-primary-sc w-100 btn-lg rounded-pill shadow-sm", id="book_submit_btn") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const deptSelect = document.getElementById('department_select_ajax');
+  const doctorSelect = document.getElementById('doctor_select_ajax');
+  const doctorLoadingSpinner = document.getElementById('doctor_loading');
+  const noDoctorsMsg = document.getElementById('no_doctors_msg');
+
+  const dateInput = document.getElementById('appointment_date_input');
+  const timeSlotSelect = document.getElementById('time_slot');
+  const slotLoadingSpinner = document.getElementById('slot_loading');
+  const scheduleInfo = document.getElementById('doctor_schedule_info');
+
+  if (dateInput) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.min = todayStr;
+    dateInput.value = ""; // Ensure date starts empty so time slot is disabled initially
+    dateInput.addEventListener('change', fetchAvailableSlots);
+  }
+
+  if (doctorSelect) {
+    doctorSelect.addEventListener('change', fetchAvailableSlots);
+  }
+
+  function fetchAvailableSlots() {
+    if (!timeSlotSelect) return;
+
+    let slotWarning = document.getElementById('time_slot_warning');
+    if (!slotWarning) {
+      slotWarning = document.createElement('div');
+      slotWarning.id = 'time_slot_warning';
+      slotWarning.className = 'form-text text-warning mt-1 fw-semibold';
+      timeSlotSelect.parentNode.appendChild(slotWarning);
+    }
+
+    const selectedDateStr = dateInput ? dateInput.value : '';
+    const selectedDoctorId = doctorSelect ? doctorSelect.value : '';
+
+    // Rule: Without selecting the appointment date, user cannot select time!
+    if (!selectedDateStr) {
+      timeSlotSelect.disabled = true;
+      timeSlotSelect.innerHTML = '<option value="">-- Please Select Appointment Date First --</option>';
+      slotWarning.style.display = 'none';
+      if (scheduleInfo) scheduleInfo.style.display = 'none';
+      return;
+    }
+
+    if (!selectedDoctorId) {
+      timeSlotSelect.disabled = true;
+      timeSlotSelect.innerHTML = '<option value="">-- Please Select Doctor First --</option>';
+      slotWarning.style.display = 'none';
+      if (scheduleInfo) scheduleInfo.style.display = 'none';
+      return;
+    }
+
+    // Show loading state
+    timeSlotSelect.disabled = true;
+    timeSlotSelect.innerHTML = '<option value="">Loading available time slots...</option>';
+    if (slotLoadingSpinner) slotLoadingSpinner.style.display = 'inline';
+    slotWarning.style.display = 'none';
+
+    fetch(`/appointment/get-slots/${selectedDoctorId}?date=${selectedDateStr}`)
+      .then(response => response.json())
+      .then(data => {
+        timeSlotSelect.innerHTML = '';
+        
+        if (data.schedule && scheduleInfo) {
+          scheduleInfo.innerHTML = `<i class="fas fa-clock me-1"></i>Doctor's Work Schedule: <strong>${data.schedule}</strong>`;
+          scheduleInfo.style.display = 'block';
+        }
+
+        if (!data.slots || data.slots.length === 0) {
+          timeSlotSelect.disabled = true;
+          timeSlotSelect.innerHTML = '<option value="">-- No Available Slots on this Date --</option>';
+          slotWarning.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> No available time slots found for Dr. ' + (data.doctor_name || 'selected doctor') + ' on this date. Please choose a different date.';
+          slotWarning.style.display = 'block';
+        } else {
+          timeSlotSelect.disabled = false;
+          const defaultOpt = document.createElement('option');
+          defaultOpt.value = '';
+          defaultOpt.textContent = '-- Select Time Slot --';
+          timeSlotSelect.appendChild(defaultOpt);
+
+          data.slots.forEach(slot => {
+            const opt = document.createElement('option');
+            opt.value = slot;
+            opt.textContent = slot;
+            timeSlotSelect.appendChild(opt);
+          });
+        }
+      })
+      .catch(err => {
+        console.error('Error fetching time slots:', err);
+        timeSlotSelect.disabled = true;
+        timeSlotSelect.innerHTML = '<option value="">Error loading time slots</option>';
+      })
+      .finally(() => {
+        if (slotLoadingSpinner) slotLoadingSpinner.style.display = 'none';
+      });
+  }
+
+  function loadDoctors(deptId) {
+    if (!deptId) return;
+
+    if (doctorLoadingSpinner) doctorLoadingSpinner.style.display = 'inline';
+    if (noDoctorsMsg) noDoctorsMsg.style.display = 'none';
+    doctorSelect.disabled = true;
+    doctorSelect.innerHTML = '<option value="">Loading doctors...</option>';
+
+    fetch(`/appointment/get-doctors/${deptId}`)
+      .then(response => response.json())
+      .then(data => {
+        doctorSelect.innerHTML = '<option value="">-- Select Doctor --</option>';
+        if (data.length === 0) {
+          if (noDoctorsMsg) noDoctorsMsg.style.display = 'block';
+        } else {
+          data.forEach(doc => {
+            const opt = document.createElement('option');
+            opt.value = doc.id;
+            opt.textContent = `Dr. ${doc.name} (${doc.specialization})`;
+            doctorSelect.appendChild(opt);
+          });
+        }
+      })
+      .catch(err => {
+        console.error('Failed to load doctors:', err);
+        doctorSelect.innerHTML = '<option value="">Error loading doctors</option>';
+      })
+      .finally(() => {
+        if (doctorLoadingSpinner) doctorLoadingSpinner.style.display = 'none';
+        doctorSelect.disabled = false;
+        fetchAvailableSlots();
+      });
+  }
+
+  if (deptSelect && doctorSelect) {
+    deptSelect.addEventListener('change', function () {
+      loadDoctors(this.value);
+    });
+  }
+
+  // Initial call on page load
+  fetchAvailableSlots();
+})();
+</script>
+{% endblock %}
